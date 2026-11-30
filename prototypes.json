@@ -43,6 +43,12 @@
       "name": "SIBER",
       "url": "https://siber.ru/",
       "description": "Отчёты по сделкам в Битрикс24"
+    },
+    {
+      "id": "wejet",
+      "name": "WeJET",
+      "url": "https://wejet.ru/",
+      "description": "Внутренние материалы и презентации WeJET"
     }
   ],
   "prototypes": [
