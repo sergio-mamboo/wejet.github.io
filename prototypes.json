@@ -164,21 +164,16 @@
     {
       "id": "wejet-vibecode",
       "project": "wejet",
-      "title": "Коворк/Код и Вайбкод: презентация и лендинг",
+      "title": "Коворк/Код и Вайбкод: презентация",
       "path": "wejet/vibecode/index.html",
-      "description": "Веб-версия клиентской презентации о новинках Битрикс24 и лендинг на её основе: светлая и тёмная темы, режим докладчика, калькулятор тарифов, FAQ и форма заявки (заглушка).",
+      "description": "Веб-версия клиентской презентации о новинках Битрикс24: 15 слайдов, светлая и тёмная темы, режим докладчика, калькулятор тарифов.",
       "status": "draft",
       "statusDate": "2026-12-02",
       "owner": "Сергей Смирнов",
       "files": [
-        "wejet/vibecode/index.html",
-        "wejet/vibecode/landing.html"
+        "wejet/vibecode/index.html"
       ],
       "screens": [
-        {
-          "label": "Лендинг",
-          "url": "wejet/vibecode/landing.html"
-        },
         {
           "label": "Как это работает",
           "url": "wejet/vibecode/#8"
@@ -192,7 +187,45 @@
           "url": "wejet/vibecode/?presenter#1"
         }
       ],
-      "links": []
+      "links": [
+        {
+          "label": "Лендинг",
+          "url": "wejet/vibecode/landing.html"
+        }
+      ]
+    },
+    {
+      "id": "wejet-vibecode-landing",
+      "project": "wejet",
+      "title": "Коворк/Код и Вайбкод: лендинг",
+      "path": "wejet/vibecode/landing.html",
+      "description": "Одностраничный сайт на основе презентации: те же блоки, калькулятор тарифов, частые вопросы и форма заявки на демонстрацию (заглушка).",
+      "status": "draft",
+      "statusDate": "2026-12-02",
+      "owner": "Сергей Смирнов",
+      "files": [
+        "wejet/vibecode/landing.html"
+      ],
+      "screens": [
+        {
+          "label": "Стоимость и калькулятор",
+          "url": "wejet/vibecode/landing.html#price"
+        },
+        {
+          "label": "Частые вопросы",
+          "url": "wejet/vibecode/landing.html#faq"
+        },
+        {
+          "label": "Заявка",
+          "url": "wejet/vibecode/landing.html#demo"
+        }
+      ],
+      "links": [
+        {
+          "label": "Презентация",
+          "url": "wejet/vibecode/"
+        }
+      ]
     }
   ]
 }
