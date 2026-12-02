@@ -160,6 +160,34 @@
       "status": "internal",
       "statusDate": "2026-11-17",
       "owner": "Сергей Смирнов"
+    },
+    {
+      "id": "wejet-vibecode",
+      "project": "wejet",
+      "title": "Презентация «AI, который работает за вас»: Коворк/Код и Вайбкод",
+      "path": "wejet/vibecode/index.html",
+      "description": "Веб-версия клиентской презентации о новинках Битрикс24: 15 слайдов, светлая и тёмная темы, режим докладчика, калькулятор тарифов.",
+      "status": "draft",
+      "statusDate": "2026-12-02",
+      "owner": "Сергей Смирнов",
+      "files": [
+        "wejet/vibecode/index.html"
+      ],
+      "screens": [
+        {
+          "label": "Как это работает",
+          "url": "wejet/vibecode/#8"
+        },
+        {
+          "label": "Тарифы и калькулятор",
+          "url": "wejet/vibecode/#14"
+        },
+        {
+          "label": "Режим докладчика",
+          "url": "wejet/vibecode/?presenter#1"
+        }
+      ],
+      "links": []
     }
   ]
 }

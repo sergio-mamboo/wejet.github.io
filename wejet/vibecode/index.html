@@ -1,0 +1,1257 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI, который работает за вас</title>
+<meta name="description" content="Презентация о новинках Битрикс24: AI-агент Коворк/Код и платформа приложений Вайбкод.">
+<script>
+(function () {
+  var p = new URLSearchParams(location.search).get('theme'), s = null;
+  try { s = localStorage.getItem('vibe-theme'); } catch (e) {}
+  var t = p || s || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  if (t !== 'dark' && t !== 'light') t = 'light';
+  document.documentElement.dataset.theme = t;
+})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400..800&family=Golos+Text:wght@400..800&display=swap">
+<style>
+/* ===== Темы. Отличаются только цветами ===== */
+:root {
+  --bg: #F3F4F7;
+  --bg2: #E6E9EF;
+  --surface: #FFFFFF;
+  --line: #D9DDE5;
+  --ink: #15171C;
+  --muted: #555C6B;
+  --faint: #8C92A0;
+  --accent: #2B48E0;
+  --accent-soft: #E2E7FC;
+  --accent-on-dark: #9FB0FF;
+  --solid: #2B48E0;
+  --on-solid: #FFFFFF;
+  --dark: #17191F;
+  --on-dark: #F3F4F7;
+  --hot: #7C3AED;
+  --on-hot: #FFFFFF;
+  --shadow: 0 24px 60px rgba(21, 23, 28, 0.12);
+  --ui-shadow: 0 8px 28px rgba(21, 23, 28, 0.16);
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #121419; --bg2: #1A1D24; --surface: #1C2028; --line: #2C313C;
+    --ink: #EEF0F4; --muted: #A3AAB8; --faint: #6C7382;
+    --accent: #8FA1FF; --accent-soft: #232B4A; --accent-on-dark: #8FA1FF;
+    --solid: #3A55EE; --on-solid: #FFFFFF; --dark: #262A33; --on-dark: #EEF0F4;
+    --hot: #B79BFF; --on-hot: #1A0E3A; --shadow: none;
+    --ui-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #121419; --bg2: #1A1D24; --surface: #1C2028; --line: #2C313C;
+  --ink: #EEF0F4; --muted: #A3AAB8; --faint: #6C7382;
+  --accent: #8FA1FF; --accent-soft: #232B4A; --accent-on-dark: #8FA1FF;
+  --solid: #3A55EE; --on-solid: #FFFFFF; --dark: #262A33; --on-dark: #EEF0F4;
+  --hot: #B79BFF; --on-hot: #1A0E3A; --shadow: none;
+  --ui-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+  color-scheme: dark;
+}
+
+/* ===== Страница и сцена 1920×1080 ===== */
+html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); }
+body { font-family: 'Golos Text', Arial, sans-serif; color: var(--ink); -webkit-font-smoothing: antialiased; }
+button { font-family: inherit; }
+#viewport { position: fixed; inset: 0; overflow: hidden; touch-action: pan-y pinch-zoom; }
+#stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; }
+.slide {
+  position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: hidden;
+  visibility: hidden; opacity: 0;
+  transition: opacity 420ms ease, visibility 0s linear 420ms;
+}
+.slide.active { visibility: visible; opacity: 1; transition: opacity 420ms ease, visibility 0s; z-index: 1; }
+.slide aside { display: none; }
+x-icon { display: inline-flex; }
+x-icon svg, [data-ic] svg { width: 100%; height: 100%; display: block; }
+
+/* ===== Стили слайдов (из deck.css) ===== */
+section {
+  box-sizing: border-box;
+  padding: 112px 128px 150px;
+  background: var(--bg);
+  color: var(--ink);
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+}
+section.center { justify-content: center; }
+section.vivid { background: var(--solid); color: var(--on-solid); }
+section.spread { justify-content: space-between; }
+
+:where(.slide) h1, :where(.slide) h2, :where(.slide) h3 { margin: 0; line-height: 1.1; }
+:where(.slide) h1 { font-family: 'Onest', Arial, sans-serif; font-weight: 700; letter-spacing: -3px; }
+:where(.slide) h2 { font-family: 'Onest', Arial, sans-serif; font-size: 60px; font-weight: 700; letter-spacing: -1.5px; }
+:where(.slide) h3 { font-family: 'Golos Text', Arial, sans-serif; font-size: 30px; font-weight: 700; line-height: 1.25; }
+:where(.slide) p { margin: 0; font-size: 28px; line-height: 1.4; }
+
+.g, .b, .v, .pk, .am { color: var(--accent); }
+
+.head { display: flex; flex-direction: column; gap: 14px; }
+.eyebrow { font-size: 24px; font-weight: 600; letter-spacing: 2px; color: var(--muted); }
+.sub { font-size: 28px; color: var(--muted); max-width: 1500px; }
+.pn { position: absolute; right: 128px; bottom: 60px; width: 120px; text-align: right; font-size: 24px; color: var(--faint); font-variant-numeric: tabular-nums; }
+
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 24px; }
+.grid4 { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 24px; }
+.glass { background: var(--surface); border: 2px solid var(--line); border-radius: 16px; padding: 36px; display: flex; flex-direction: column; gap: 14px; }
+.glass .txt { font-size: 26px; line-height: 1.45; color: var(--muted); }
+.icbox { width: 72px; height: 72px; border-radius: 14px; display: flex; align-items: center; justify-content: center; background: var(--accent-soft); }
+.icbox x-icon { width: 38px; height: 38px; color: var(--accent); }
+
+.glass.key { background: var(--solid); border-color: var(--solid); color: var(--on-solid); }
+.glass.key .txt { color: var(--on-solid); }
+.glass.key .icbox { background: var(--on-solid); }
+.glass.key .icbox x-icon { color: var(--solid); }
+
+.pill { align-self: flex-start; font-size: 24px; font-weight: 600; letter-spacing: 2px; padding: 10px 22px; border-radius: 10px; background: var(--accent-soft); color: var(--accent); }
+.chips { display: flex; flex-direction: row; flex-wrap: wrap; gap: 12px; }
+.chip { font-size: 24px; font-weight: 600; padding: 10px 20px; border-radius: 10px; background: var(--bg2); color: var(--ink); }
+.bar { background: var(--dark); color: var(--on-dark); border-radius: 16px; padding: 28px 40px; font-size: 30px; font-weight: 600; }
+.bar-grad { background: var(--solid); color: var(--on-solid); }
+.bar .g { color: var(--accent-on-dark); }
+
+.shot { border-radius: 14px; border: 2px solid var(--line); box-shadow: var(--shadow); object-fit: cover; background: var(--surface); }
+.cap { font-size: 24px; color: var(--muted); }
+
+.cover-title { font-size: 104px; line-height: 1.02; width: 860px; }
+.cover-sub { font-size: 30px; line-height: 1.45; color: var(--muted); width: 800px; }
+.float { position: absolute; border-radius: 14px; padding: 18px 28px; font-size: 28px; font-weight: 700; box-shadow: var(--shadow); }
+.f-green { background: var(--surface); color: var(--ink); border: 2px solid var(--line); }
+.f-pink { background: var(--hot); color: var(--on-hot); }
+.f-white { background: var(--surface); color: var(--ink); }
+
+.bubble { align-self: flex-start; background: var(--solid); color: var(--on-solid); font-size: 30px; font-weight: 600; padding: 20px 30px; border-radius: 22px 22px 22px 6px; }
+
+.hero-card { border-radius: 20px; padding: 48px; display: flex; flex-direction: column; gap: 20px; }
+.hc-1 { background: var(--solid); color: var(--on-solid); }
+.hc-2 { background: var(--dark); color: var(--on-dark); }
+.hero-card .lbl { font-size: 24px; font-weight: 600; letter-spacing: 2px; opacity: 0.8; }
+.hero-card .name { font-family: 'Onest', Arial, sans-serif; font-size: 68px; font-weight: 700; line-height: 1.05; letter-spacing: -2px; }
+.hero-card .txt { font-size: 28px; line-height: 1.4; opacity: 0.9; }
+.li { display: flex; flex-direction: row; gap: 16px; align-items: center; }
+.li x-icon { width: 34px; height: 34px; flex: none; }
+.li .lt { font-size: 28px; font-weight: 500; }
+
+.mcard { gap: 6px; }
+.mtask { font-size: 28px; font-weight: 600; color: var(--ink); }
+.mnow { font-family: 'Onest', Arial, sans-serif; font-size: 80px; font-weight: 700; line-height: 1.1; letter-spacing: -3px; font-variant-numeric: tabular-nums; }
+.mwas { font-size: 26px; color: var(--muted); }
+
+.st-title { font-size: 104px; line-height: 1.04; }
+.st-sub { font-size: 34px; line-height: 1.45; width: 1300px; font-weight: 500; opacity: 0.92; }
+section.vivid .eyebrow { color: var(--on-solid); opacity: 0.8; }
+
+.split { display: grid; grid-template-columns: 1fr 980px; gap: 64px; align-items: center; }
+.split-r { display: grid; grid-template-columns: 980px 1fr; gap: 64px; align-items: center; }
+.steps { display: flex; flex-direction: column; gap: 36px; }
+.step { display: flex; flex-direction: row; gap: 24px; align-items: flex-start; }
+.snum { width: 64px; height: 64px; border-radius: 14px; flex: none; display: flex; align-items: center; justify-content: center; font-family: 'Onest', Arial, sans-serif; font-size: 30px; font-weight: 700; background: var(--solid); color: var(--on-solid); }
+.sbody { display: flex; flex-direction: column; gap: 6px; }
+.sbody .stt { font-size: 30px; font-weight: 700; }
+.sbody .sts { font-size: 26px; color: var(--muted); line-height: 1.45; }
+.col { display: flex; flex-direction: column; gap: 28px; }
+
+.flow { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 0; }
+.fstep { display: flex; flex-direction: column; gap: 14px; padding: 32px 32px 36px; background: var(--surface); border: 2px solid var(--line); }
+.fstep + .fstep { border-left: none; }
+.fstep:first-child { border-radius: 16px 0 0 16px; }
+.fstep:last-child { border-radius: 0 16px 16px 0; }
+.fstep.key { background: var(--solid); border-color: var(--solid); color: var(--on-solid); }
+.fstep.key .fn, .fstep.key .fs { color: var(--on-solid); }
+.fn { font-family: 'Onest', Arial, sans-serif; font-size: 56px; font-weight: 700; line-height: 1; color: var(--accent); }
+.ft { font-size: 30px; font-weight: 700; line-height: 1.25; }
+.fs { font-size: 26px; line-height: 1.45; color: var(--muted); }
+.platform { display: grid; grid-template-columns: 1fr 440px; gap: 48px; align-items: center; background: var(--bg2); border-radius: 16px; padding: 32px 40px; }
+.platform .pt { font-size: 30px; font-weight: 700; }
+.platform .ps { font-size: 26px; line-height: 1.45; color: var(--muted); }
+
+.gal { display: grid; grid-template-columns: 960px 1fr; gap: 36px; }
+.gbig { display: flex; flex-direction: column; gap: 16px; }
+.gside { display: flex; flex-direction: column; gap: 22px; }
+.gitem { display: flex; flex-direction: row; gap: 24px; align-items: center; }
+.gtext { display: flex; flex-direction: column; gap: 4px; }
+.gtt { font-size: 28px; font-weight: 700; }
+.gts { font-size: 26px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.capline { display: flex; flex-direction: row; gap: 20px; align-items: center; }
+
+.big-num { font-family: 'Onest', Arial, sans-serif; font-size: 80px; font-weight: 700; line-height: 1.05; letter-spacing: -3px; font-variant-numeric: tabular-nums; }
+
+.t-top { display: grid; grid-template-columns: 1fr 600px; gap: 48px; align-items: flex-start; }
+.t-step { font-size: 26px; font-weight: 600; color: var(--muted); }
+.terms { display: flex; flex-direction: column; gap: 10px; background: var(--bg2); border-radius: 16px; padding: 24px 32px; }
+.terms .tt { font-size: 26px; font-weight: 700; }
+.terms ul { margin: 0; padding-left: 30px; font-size: 24px; line-height: 1.5; color: var(--muted); }
+.pcard { border-radius: 20px; padding: 40px; display: flex; flex-direction: column; gap: 12px; background: var(--surface); border: 2px solid var(--line); }
+.pc-max { border-color: var(--accent); }
+.pc-ultra { background: var(--solid); border-color: var(--solid); color: var(--on-solid); }
+.prow { display: flex; flex-direction: row; justify-content: space-between; align-items: center; }
+.pname { font-family: 'Onest', Arial, sans-serif; font-size: 52px; font-weight: 700; line-height: 1.1; }
+.pbadge { font-size: 26px; font-weight: 700; padding: 6px 16px; border-radius: 10px; background: var(--hot); color: var(--on-hot); }
+.ptag { align-self: flex-start; font-size: 24px; font-weight: 600; padding: 6px 16px; border-radius: 10px; background: var(--bg2); color: var(--ink); }
+.pc-ultra .ptag { background: var(--on-solid); color: var(--solid); }
+.pdesc { font-size: 28px; font-weight: 500; }
+.pold { font-size: 26px; color: var(--muted); margin-top: 12px; }
+.pc-ultra .pold, .pc-ultra .punit { color: var(--on-solid); opacity: 0.85; }
+.pstrike { text-decoration: line-through; }
+.pbig { font-family: 'Onest', Arial, sans-serif; font-size: 96px; font-weight: 700; line-height: 1.05; letter-spacing: -3px; font-variant-numeric: tabular-nums; }
+.punit { font-size: 25px; color: var(--muted); }
+.prub { font-size: 28px; font-weight: 700; }
+.c-max { color: var(--accent); }
+.c-ultra { color: var(--on-solid); }
+
+.cta-title { font-size: 96px; line-height: 1.05; width: 1500px; }
+.btn { align-self: flex-start; background: var(--solid); color: var(--on-solid); font-size: 30px; font-weight: 700; letter-spacing: 1px; padding: 26px 48px; border-radius: 14px; }
+
+/* Появление при показе слайда */
+@keyframes rise {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+.slide.active .rise, .slide.active .pop { animation: rise 500ms cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: calc(var(--i, 0) * 80ms); }
+.static .slide.active .rise, .static .slide.active .pop { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .slide, .slide.active { transition: none; }
+  .slide.active .rise, .slide.active .pop, .calc.open { animation: none; }
+}
+
+/* Увеличение скриншотов */
+body.mode-main .slide .shot { cursor: zoom-in; }
+
+/* ===== Калькулятор на слайде с тарифами ===== */
+.calc-open {
+  all: unset; box-sizing: border-box; align-self: flex-start; margin-top: 14px; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 14px;
+  font-size: 26px; font-weight: 700; padding: 16px 28px; border-radius: 12px;
+  background: var(--accent-soft); color: var(--accent);
+  transition: background-color 160ms ease, color 160ms ease;
+}
+.calc-open svg { width: 30px; height: 30px; }
+.calc-open:hover { background: var(--solid); color: var(--on-solid); }
+.calc-open:focus-visible, .calc button:focus-visible, .calc input:focus-visible { outline: 4px solid var(--accent); outline-offset: 4px; }
+.pcard[data-tariff] { cursor: pointer; transition: box-shadow 160ms ease; }
+.pcard[data-tariff]:hover { box-shadow: 0 0 0 6px var(--accent-soft); }
+
+.calc {
+  position: absolute; inset: 0; z-index: 3; box-sizing: border-box;
+  padding: 112px 128px 120px; background: var(--bg);
+  display: none; flex-direction: column; gap: 48px;
+}
+.calc.open { display: flex; animation: rise 350ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.calc-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 48px; }
+.calc-x { all: unset; cursor: pointer; flex: none; width: 72px; height: 72px; border-radius: 14px; display: grid; place-items: center; background: var(--bg2); color: var(--ink); }
+.calc-x svg { width: 36px; height: 36px; }
+.calc-body { display: grid; grid-template-columns: 1fr 760px; gap: 64px; align-items: stretch; flex: 1; }
+.calc-form { display: flex; flex-direction: column; gap: 44px; }
+.fld { display: flex; flex-direction: column; gap: 18px; }
+.flbl { font-size: 26px; font-weight: 600; color: var(--muted); }
+.seg { display: flex; gap: 6px; background: var(--bg2); border-radius: 16px; padding: 6px; align-self: flex-start; }
+.seg button { all: unset; cursor: pointer; font-size: 28px; font-weight: 700; padding: 14px 32px; border-radius: 12px; color: var(--muted); transition: background-color 160ms ease, color 160ms ease; }
+.seg button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 0 0 2px var(--line); }
+.staff { display: flex; align-items: center; gap: 24px; }
+.staff-n { font-family: 'Onest', Arial, sans-serif; font-size: 64px; font-weight: 700; letter-spacing: -2px; min-width: 110px; text-align: right; font-variant-numeric: tabular-nums; }
+.stp { all: unset; cursor: pointer; flex: none; width: 64px; height: 64px; border-radius: 14px; background: var(--bg2); color: var(--ink); display: grid; place-items: center; }
+.stp svg { width: 32px; height: 32px; }
+.staff input[type="range"] {
+  flex: 1; margin: 0; height: 14px; border-radius: 7px; cursor: pointer;
+  -webkit-appearance: none; appearance: none;
+  background: linear-gradient(var(--solid), var(--solid)) 0 0 / var(--p, 10%) 100% no-repeat, var(--bg2);
+}
+.staff input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 48px; height: 48px; border-radius: 50%; background: var(--solid); border: 8px solid var(--surface); box-shadow: 0 0 0 2px var(--solid); }
+.staff input[type="range"]::-moz-range-thumb { width: 32px; height: 32px; border-radius: 50%; background: var(--solid); border: 8px solid var(--surface); box-shadow: 0 0 0 2px var(--solid); }
+.chk { display: flex; align-items: center; gap: 20px; font-size: 26px; line-height: 1.4; cursor: pointer; color: var(--ink); }
+.chk input { flex: none; width: 36px; height: 36px; margin: 0; accent-color: var(--solid); cursor: pointer; }
+.chk.off { opacity: 0.5; cursor: default; }
+.chk.off input { cursor: default; }
+.calc-res { justify-content: center; gap: 10px; padding: 56px; }
+.calc-res .clbl { font-size: 24px; font-weight: 600; letter-spacing: 2px; opacity: 0.85; }
+.calc-res .pbig { font-size: 128px; }
+.calc-res .punit, .calc-res .pold { color: var(--on-solid); opacity: 0.85; }
+.calc-res .pold { margin-top: 20px; }
+.csave { align-self: flex-start; margin-top: 8px; font-size: 26px; font-weight: 700; padding: 8px 18px; border-radius: 10px; background: var(--on-solid); color: var(--solid); }
+.cper { font-size: 26px; opacity: 0.85; margin-top: 12px; }
+[hidden] { display: none !important; }
+
+/* ===== Интерфейс просмотра ===== */
+#progress { position: fixed; left: 0; top: 0; right: 0; height: 4px; z-index: 5; pointer-events: none; }
+#progress i { display: block; height: 100%; width: 0; background: var(--solid); transition: width 400ms ease; }
+
+#ui {
+  position: fixed; left: 50%; bottom: 16px; z-index: 10;
+  transform: translateX(-50%);
+  display: flex; align-items: center; gap: 2px; padding: 6px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--ui-shadow);
+  transition: opacity 300ms ease, transform 300ms ease;
+}
+body.idle #ui { opacity: 0; pointer-events: none; transform: translate(-50%, 8px); }
+body.idle { cursor: none; }
+#ui button { all: unset; box-sizing: border-box; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 10px; color: var(--ink); cursor: pointer; }
+#ui button:hover { background: var(--bg2); }
+#ui button:focus-visible, .toc-item:focus-visible, .p-btn:focus-visible, .toc-x:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+#ui button svg { width: 20px; height: 20px; }
+#counter { min-width: 64px; text-align: center; font-size: 14px; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
+.sep { width: 1px; height: 24px; background: var(--line); margin: 0 4px; }
+@media (hover: none) {
+  body.idle #ui { opacity: 1; pointer-events: auto; transform: translateX(-50%); }
+}
+@media (max-width: 480px) {
+  #ui { bottom: 8px; padding: 4px; }
+  #ui button { width: 36px; height: 36px; }
+  #counter { min-width: 52px; }
+}
+
+/* Содержание */
+#toc { position: fixed; inset: 0; z-index: 20; background: var(--bg); overflow: auto; padding: 32px 16px 96px; box-sizing: border-box; display: none; }
+#toc.open { display: block; animation: fade 200ms ease; }
+.toc-in { max-width: 1312px; margin: 0 auto; }
+.toc-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 28px; }
+.toc-title { font-family: 'Onest', Arial, sans-serif; font-size: 28px; font-weight: 700; letter-spacing: -0.5px; }
+.toc-x { all: unset; cursor: pointer; width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; background: var(--bg2); color: var(--ink); }
+.toc-x svg { width: 20px; height: 20px; }
+.toc-sec { margin-bottom: 32px; }
+.toc-sec-t { margin: 0 0 12px; font-size: 13px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); }
+.toc-grid { display: grid; grid-template-columns: repeat(auto-fill, 240px); gap: 12px; }
+.toc-item { all: unset; box-sizing: border-box; width: 240px; cursor: pointer; display: flex; flex-direction: column; gap: 8px; padding: 8px; border-radius: 12px; border: 2px solid transparent; }
+.toc-item:hover { background: var(--bg2); }
+.toc-item.cur { border-color: var(--accent); }
+.thumb { position: relative; width: 220px; height: 124px; overflow: hidden; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); }
+.thumb .slide { transform: scale(0.114583); transform-origin: 0 0; visibility: visible; opacity: 1; transition: none; pointer-events: none; }
+.thumb .slide .rise, .thumb .slide .pop { animation: none; }
+.toc-meta { display: flex; gap: 8px; font-size: 14px; line-height: 1.35; }
+.toc-n { color: var(--accent); font-weight: 700; font-variant-numeric: tabular-nums; }
+.keys { margin-top: 8px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; line-height: 2; }
+kbd { font-family: inherit; font-size: 12px; font-weight: 600; padding: 2px 7px; border-radius: 6px; background: var(--bg2); border: 1px solid var(--line); color: var(--ink); }
+
+/* Увеличенный скриншот */
+#lightbox { position: fixed; inset: 0; z-index: 30; background: rgba(10, 12, 16, 0.9); display: none; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 16px; box-sizing: border-box; cursor: zoom-out; }
+#lightbox.open { display: flex; animation: fade 200ms ease; }
+#lightbox img { max-width: 100%; max-height: calc(100% - 48px); object-fit: contain; border-radius: 8px; }
+#lightbox p { margin: 0; color: #EEF0F4; font-size: 15px; text-align: center; }
+
+/* Режим докладчика */
+#presenter { position: fixed; inset: 0; display: none; grid-template-columns: minmax(0, 1fr) minmax(320px, 34%); gap: 16px; padding: 16px; box-sizing: border-box; background: var(--bg2); }
+body.mode-presenter { overflow: hidden; }
+body.mode-presenter #presenter { display: grid; }
+body.mode-presenter #viewport, body.mode-presenter #ui, body.mode-presenter #progress { display: none; }
+body.mode-embed #ui, body.mode-embed #progress { display: none; }
+.p-col { display: flex; flex-direction: column; gap: 12px; min-height: 0; }
+.p-bar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 15px; color: var(--muted); }
+.p-bar b { color: var(--ink); font-size: 18px; font-variant-numeric: tabular-nums; }
+.p-grow { flex: 1; }
+.p-frame { flex: 1; min-height: 0; border-radius: 10px; overflow: hidden; background: var(--bg); border: 1px solid var(--line); position: relative; }
+.p-frame.small { flex: none; aspect-ratio: 16 / 9; }
+.p-frame iframe { width: 100%; height: 100%; border: 0; display: block; }
+.p-end { position: absolute; inset: 0; display: grid; place-items: center; font-size: 16px; color: var(--muted); background: var(--bg); }
+.p-ctrl { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.p-btn { all: unset; box-sizing: border-box; cursor: pointer; padding: 10px 16px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); color: var(--ink); font-size: 15px; font-weight: 600; }
+.p-btn.primary { background: var(--solid); border-color: var(--solid); color: var(--on-solid); }
+.p-time { font-family: 'Onest', Arial, sans-serif; font-size: 32px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--ink); margin-right: auto; }
+.p-lbl { margin: 0; font-size: 12px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); }
+.p-notes { flex: 1; min-height: 120px; overflow: auto; margin: 0; font-size: 20px; line-height: 1.55; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; color: var(--ink); }
+@media (max-width: 800px) {
+  #presenter { grid-template-columns: 1fr; overflow: auto; }
+  .p-frame { flex: none; aspect-ratio: 16 / 9; }
+}
+
+/* Печать в PDF: по слайду на страницу */
+@media print {
+  @page { size: 1920px 1080px; margin: 0; }
+  html, body { height: auto; overflow: visible; background: none; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  #viewport { position: static; overflow: visible; }
+  #stage { position: static; transform: none !important; height: auto; }
+  .slide { position: relative; visibility: visible; opacity: 1; transition: none; break-after: page; }
+  .slide .rise, .slide .pop { animation: none !important; }
+  #ui, #progress, #toc, #lightbox, #presenter, .calc, .calc-open { display: none !important; }
+}
+</style>
+</head>
+<body class="mode-main">
+
+<div id="viewport">
+<div id="stage">
+<!-- 01 · cover -->
+<section id="cover" class="slide center" style="gap:36px" data-transition="fade">
+<p class="pill">НОВОЕ В БИТРИКС24</p>
+<h1 class="cover-title">AI, который <span class="g">работает</span> за вас</h1>
+<p class="cover-sub">Коворк/Код сам выполняет задачи в Битрикс24 и создаёт приложения по вашему описанию. Вайбкод их запускает.</p>
+<div class="chips"><p class="chip">Без программистов</p><p class="chip">Без VPN</p><p class="chip">Старт бесплатно</p></div>
+<img decoding="async" class="shot rise" src="img/01-day-plan.webp" alt="Коворк/Код: агент собрал план дня" style="position:absolute;left:1040px;top:250px;width:780px;height:520px;--i:2">
+<p class="float f-green pop" style="left:960px;top:180px;width:330px;--i:5">«Сделай план дня»</p>
+<p class="float f-pink pop" style="left:1480px;top:730px;width:330px;--i:8">30 мин → 2 минуты</p>
+<aside>Сегодня покажу две новинки Битрикс24. Коворк/Код — AI-агент, который не советует, а сам делает работу. Вайбкод — платформа, где AI собирает и запускает ваши собственные приложения. На экране — настоящий скриншот: агент собрал план дня.</aside>
+</section>
+
+<!-- 02 · pain -->
+<section id="pain" class="slide">
+<div class="head"><p class="eyebrow">ЗНАКОМО?</p><h2>Узнаёте свой рабочий день?</h2></div>
+<div class="grid4">
+<div class="glass rise" style="--i:0"><div class="icbox"><x-icon name="Clock"></x-icon></div><h3>Отчёт — полдня</h3><p class="txt">Сводки и отчёты собираются вручную, часами</p></div>
+<div class="glass rise" style="--i:1"><div class="icbox"><x-icon name="Database"></x-icon></div><h3>Данные в пяти местах</h3><p class="txt">CRM, 1С, Excel, почта и чаты живут отдельно</p></div>
+<div class="glass rise" style="--i:2"><div class="icbox"><x-icon name="Code"></x-icon></div><h3>Идеи ждут программиста</h3><p class="txt">Нужен простой инструмент — а это проект на месяц</p></div>
+<div class="glass rise" style="--i:3"><div class="icbox"><x-icon name="Warning"></x-icon></div><h3>Рутина съедает день</h3><p class="txt">Задачи, напоминания и проверки — всё руками</p></div>
+</div>
+<p class="bar pop" style="--i:6">Хватит. Теперь это делает AI — прямо в вашем Битрикс24</p>
+<p class="pn">02</p>
+<aside>Начнём с того, что знакомо каждому. Отчёты, сводки, данные в разных системах, идеи, которые месяцами ждут программиста. Всё это теперь можно отдать AI.</aside>
+</section>
+
+<!-- 03 · duo -->
+<section id="duo" class="slide">
+<div class="head"><p class="eyebrow">ДВЕ НОВИНКИ, ОДНА КОМАНДА</p><h2>Знакомьтесь</h2></div>
+<div class="grid2">
+<div class="hero-card hc-1 rise" style="--i:0">
+<p class="lbl">AI-АГЕНТ · ДЕЛАЕТ</p>
+<p class="name">Коворк/Код</p>
+<p class="txt">Ваш AI-коллега на компьютере</p>
+<div class="col" style="gap:14px">
+<div class="li"><x-icon name="CheckCircle"></x-icon><p class="lt">Сам выполняет задачи в Битрикс24</p></div>
+<div class="li"><x-icon name="CheckCircle"></x-icon><p class="lt">Работает с 1С, Ozon и файлами</p></div>
+<div class="li"><x-icon name="CheckCircle"></x-icon><p class="lt">Создаёт приложения по описанию</p></div>
+</div>
+</div>
+<div class="hero-card hc-2 rise" style="--i:2">
+<p class="lbl">ПЛАТФОРМА · ХРАНИТ И ЗАПУСКАЕТ</p>
+<p class="name">Вайбкод</p>
+<p class="txt">Место, где живут ваши приложения</p>
+<div class="col" style="gap:14px">
+<div class="li"><x-icon name="CheckCircle"></x-icon><p class="lt">Сервер и адрес для приложения</p></div>
+<div class="li"><x-icon name="CheckCircle"></x-icon><p class="lt">Каталог приложений компании</p></div>
+<div class="li"><x-icon name="CheckCircle"></x-icon><p class="lt">Защита и данные в России</p></div>
+</div>
+</div>
+</div>
+<p class="bar pop" style="--i:5">Вы описываете задачу словами — получаете <span class="g">готовый результат</span></p>
+<p class="pn">03</p>
+<aside>Две новинки работают в паре. Коворк/Код — AI-агент, он делает работу и создаёт приложения. Вайбкод — платформа, где приложения живут и работают. Строить на Вайбкоде можно и с другими AI: Claude, ChatGPT, Cursor.</aside>
+</section>
+
+<!-- 04 · cowork -->
+<section id="cowork" class="slide center">
+<div class="split-r">
+<div class="col" style="gap:14px">
+<img decoding="async" class="shot rise" src="img/01-day-plan.webp" alt="Коворк/Код: план дня с задачами, встречами и просрочками" style="width:980px;height:653px;--i:0">
+<p class="cap">Настоящий экран Коворк/Код: план дня собран за минуту</p>
+</div>
+<div class="col">
+<p class="eyebrow">КОВОРК · КАЖДЫЙ ДЕНЬ</p>
+<h2>Скажите —<br>и готово</h2>
+<p class="bubble pop" style="--i:3">«Сделай план дня»</p>
+<p class="sub" style="font-size:27px">Агент сам заходит в Битрикс24, находит задачи, встречи и просрочки — и возвращается с готовым планом.</p>
+<div class="chips"><p class="chip">Проверить сделки</p><p class="chip">Поставить задачи</p><p class="chip">Сравнить документы</p><p class="chip">Оценить продажи</p></div>
+</div>
+</div>
+<p class="pn">04</p>
+<aside>Это настоящий экран Коворк/Код. Пишете «Сделай план дня» — агент сам смотрит задачи, календарь и просрочки и собирает план. Так же он проверяет сделки, ставит задачи коллегам, сравнивает документы.</aside>
+</section>
+
+<!-- 05 · minutes -->
+<section id="minutes" class="slide">
+<div class="head"><p class="eyebrow">РЕЗУЛЬТАТ</p><h2>Минуты <span class="g">вместо часов</span></h2></div>
+<div class="grid3">
+<div class="glass mcard rise" style="--i:0"><p class="mtask">Отчёт за неделю</p><p class="mnow g">8 мин</p><p class="mwas">вместо 4 часов</p></div>
+<div class="glass mcard rise" style="--i:1"><p class="mtask">Презентация о достижениях</p><p class="mnow pk">5 мин</p><p class="mwas">вместо 4 часов</p></div>
+<div class="glass mcard rise" style="--i:2"><p class="mtask">План дня</p><p class="mnow b">2 мин</p><p class="mwas">вместо 30 минут</p></div>
+<div class="glass mcard rise" style="--i:3"><p class="mtask">Анализ продаж</p><p class="mnow am">7 мин</p><p class="mwas">вместо 3 часов</p></div>
+<div class="glass mcard rise" style="--i:4"><p class="mtask">Дашборд маркетинга</p><p class="mnow v">10 мин</p><p class="mwas">вместо 6 часов</p></div>
+<div class="glass mcard rise" style="--i:5"><p class="mtask">Сайт агентства</p><p class="mnow g">20 мин</p><p class="mwas">вместо 3 дней</p></div>
+</div>
+<p class="pn">05</p>
+<aside>Это примеры с сайта Битрикс24: сколько занимает задача вручную и сколько — с агентом. Агент делает, а молодец — вы.</aside>
+</section>
+
+<!-- 06 · connect -->
+<section id="connect" class="slide">
+<div class="head"><p class="eyebrow">КОВОРК · ВСЁ В ОДНОМ ЧАТЕ</p><h2>Знает всё о вашей работе</h2></div>
+<div class="grid3">
+<div class="glass rise" style="--i:0"><div class="icbox"><x-icon name="Database"></x-icon></div><h3>1С прямо из чата</h3><p class="txt">Найдёт данные в 1С, сведёт в таблицу и заполнит Excel. Видит только то, что разрешено вашему аккаунту.</p></div>
+<div class="glass rise" style="--i:1"><div class="icbox"><x-icon name="Link"></x-icon></div><h3>Ваши сервисы</h3><div class="chips"><p class="chip">Ozon</p><p class="chip">МойСклад</p><p class="chip">DaData</p></div><p class="txt">Скоро: Wildberries, Яндекс Метрика и Директ</p></div>
+<div class="glass key rise" style="--i:2"><div class="icbox"><x-icon name="Lightbulb"></x-icon></div><h3>Помнит ваш контекст</h3><p class="txt">Память агента — Радиант. Помнит задачи, клиентов и договорённости месяцами и опирается на факты.</p></div>
+</div>
+<p class="bar pop" style="--i:5">Объяснили один раз — <span class="g">агент запомнил</span>. Не нужно каждый раз рассказывать всё заново.</p>
+<p class="pn">06</p>
+<aside>Агент работает не только с Битрикс24: сходит в 1С — только на чтение, — посмотрит продажи на Ozon, остатки в МойСклад, проверит контрагента по ИНН. Например: «Как продажи на Ozon за неделю?» → сводка → задача менеджеру, в одном чате. И главное — ему не надо каждый раз объяснять всё заново. Память Радиант хранит контекст месяцами: чем дольше вы работаете вместе, тем точнее он отвечает.</aside>
+</section>
+
+<!-- 07 · statement -->
+<section id="statement" class="slide vivid center" style="gap:44px">
+<p class="eyebrow" style="color:#F3F5FF">А ТЕПЕРЬ — САМОЕ ИНТЕРЕСНОЕ</p>
+<h1 class="st-title">Свои приложения<br>без программистов</h1>
+<p class="st-sub">Опишите идею словами — AI соберёт, проверит и запустит приложение. Первое — примерно за 15 минут.</p>
+<aside>Переходим ко второй части — режиму «Код» и платформе Вайбкод. Это то, ради чего стоит попробовать: свои инструменты под ваш бизнес, без разработчиков и без ожидания.</aside>
+</section>
+
+<!-- 08 · how -->
+<section id="how" class="slide" style="gap:36px">
+<div class="head"><p class="eyebrow">КОД · КАК ЭТО РАБОТАЕТ</p><h2>От идеи до приложения — четыре шага</h2></div>
+<div class="flow">
+<div class="fstep rise" style="--i:0"><p class="fn">1</p><p class="ft">У вас есть идея</p><p class="fs">Например, табло продаж для отдела или анкета для новичков</p></div>
+<div class="fstep rise" style="--i:1"><p class="fn">2</p><p class="ft">Вы пишете, что хотите получить</p><p class="fs">Обычными словами, как задачу коллеге</p></div>
+<div class="fstep key rise" style="--i:2"><p class="fn">3</p><p class="ft">Коворк создаёт и размещает на Платформе</p><p class="fs">Собирает приложение и сам запускает его на Вайбкоде</p></div>
+<div class="fstep rise" style="--i:3"><p class="fn">4</p><p class="ft">Вы пользуетесь и раздаёте коллегам</p><p class="fs">По ссылке — в браузере, на телефоне, в чате Битрикс24</p></div>
+</div>
+<div class="platform rise" style="--i:5">
+<div class="col" style="gap:10px"><p class="pt">При чём тут Платформа?</p><p class="ps">Приложению нужно где-то «жить»: на сервере, со своим адресом и доступом для коллег. Платформа Вайбкод даёт всё это внутри Битрикс24. Вам ничего не нужно настраивать, Коворк сделает это сам.</p></div>
+<img decoding="async" class="shot" src="img/06-platform.png" alt="Платформа Битрикс24 Вайбкод" style="width:440px;height:270px;object-fit:contain">
+</div>
+<p class="pn">08</p>
+<aside>Вся мысль в четырёх шагах. Есть идея — пишете словами, что хотите получить — Коворк собирает приложение и размещает его на Платформе Вайбкод — вы пользуетесь и делитесь с коллегами. Платформа — это «дом» для приложения: сервер, адрес, доступы и защита. Её не нужно настраивать, агент делает это сам. Строить на Вайбкоде можно и с другими AI: Claude, ChatGPT, Cursor. По данным Битрикс24, первое приложение запускается примерно за 15 минут.</aside>
+</section>
+
+<!-- 09 · gallery -->
+<section id="gallery" class="slide">
+<div class="head"><p class="eyebrow">ПРИМЕРЫ</p><h2>Вот что собирают за минуты</h2></div>
+<div class="gal" style="grid-template-columns:900px 1fr">
+<div class="gbig">
+<img decoding="async" class="shot rise" src="img/02-marketing.webp" alt="Дашборд отдела маркетинга: ROMI, лиды, воронка, каналы" style="width:900px;height:600px;--i:0">
+<div class="capline"><p class="gtt">Дашборд маркетинга</p><p class="gts g">6 часов → 10 минут</p></div>
+</div>
+<div class="gside">
+<div class="gitem rise" style="--i:2"><img decoding="async" class="shot" src="img/03-team-load.webp" alt="Загрузка команды по дням недели" style="width:300px;height:200px"><div class="gtext"><p class="gtt">Загрузка команды</p><p class="gts pk">2 часа → 5 минут</p></div></div>
+<div class="gitem rise" style="--i:3"><img decoding="async" class="shot" src="img/04-sales.png" alt="Анализ продаж: выручка, воронка, менеджеры" style="width:300px;height:200px"><div class="gtext"><p class="gtt">Анализ продаж</p><p class="gts b">3 часа → 7 минут</p></div></div>
+<div class="gitem rise" style="--i:4"><img decoding="async" class="shot" src="img/07-agency-site.webp" alt="Сайт архитектурного бюро" style="width:300px;height:200px"><div class="gtext"><p class="gtt">Сайт агентства</p><p class="gts am">3 дня → 20 минут</p></div></div>
+</div>
+</div>
+<p class="pn">09</p>
+<aside>Это настоящие результаты с сайта Коворк/Код. Дашборды, планирование загрузки, анализ продаж и даже сайт. Время — по оценке Битрикс24: сколько ушло бы вручную и сколько с агентом.</aside>
+</section>
+
+<!-- 10 · catalog -->
+<section id="catalog" class="slide center">
+<div class="split">
+<div class="col">
+<p class="eyebrow">ВАЙБКОД · КАТАЛОГ</p>
+<h2>Приложения — прямо в чате</h2>
+<div class="col" style="gap:20px">
+<div class="step rise" style="--i:1"><div class="icbox" style="width:64px;height:64px;border-radius:18px"><x-icon name="Book"></x-icon></div><p class="sts" style="font-size:27px">Каталог компании: все приложения в одном месте</p></div>
+<div class="step rise" style="--i:2"><div class="icbox" style="width:64px;height:64px;border-radius:18px"><x-icon name="Globe"></x-icon></div><p class="sts" style="font-size:27px">Открываются в браузере и на телефоне — без установки</p></div>
+<div class="step rise" style="--i:3"><div class="icbox" style="width:64px;height:64px;border-radius:18px"><x-icon name="Users"></x-icon></div><p class="sts" style="font-size:27px">Доступ — от «только я» до всей компании и клиентов</p></div>
+</div>
+</div>
+<div class="col" style="gap:14px">
+<img decoding="async" class="shot rise" src="img/05-catalog.webp" alt="Каталог приложений Вайбкод в мессенджере Битрикс24" style="width:980px;height:584px;--i:2">
+<p class="cap">Каталог Вайбкода в мессенджере Битрикс24: план продаж, отчёт по проектам, адаптация сотрудников</p>
+</div>
+</div>
+<p class="pn">10</p>
+<aside>Готовые приложения не теряются в папках: они собираются в каталог прямо в мессенджере Битрикс24. Коллеги получают уведомление и открывают приложение по ссылке — в браузере или на телефоне.</aside>
+</section>
+
+<!-- 11 · forwho -->
+<section id="forwho" class="slide">
+<div class="head"><p class="eyebrow">ДЛЯ КОГО</p><h2>Пригодится каждому в команде</h2></div>
+<div class="grid4">
+<div class="glass rise" style="--i:0"><div class="icbox"><x-icon name="Users"></x-icon></div><h3>Сотрудникам</h3><p class="txt">Менеджер, маркетолог, HR, бухгалтер — без навыков программирования</p></div>
+<div class="glass rise" style="--i:1"><div class="icbox"><x-icon name="Chart"></x-icon></div><h3>Руководителям</h3><p class="txt">Дашборды, KPI и сводки — без ожидания отчётов от отделов</p></div>
+<div class="glass rise" style="--i:2"><div class="icbox"><x-icon name="Lock"></x-icon></div><h3>ИБ и сисадминам</h3><p class="txt">Видно, кто создаёт ключи, какие серверы запущены и у кого есть доступ</p></div>
+<div class="glass rise" style="--i:3"><div class="icbox"><x-icon name="Code"></x-icon></div><h3>Разработчикам</h3><p class="txt">Готовые API, документация и серверы — запуск в разы быстрее</p></div>
+</div>
+<p class="bar pop" style="--i:6">Каждый решает свою задачу сам — не дожидаясь очереди к программисту</p>
+<p class="pn">11</p>
+<aside>Платформа рассчитана на всех. Сотрудники делают инструменты без кода, руководители получают дашборды, служба безопасности видит, что происходит, а разработчики ускоряются за счёт готовой инфраструктуры.</aside>
+</section>
+
+<!-- 12 · safe -->
+<section id="safe" class="slide center">
+<div class="split-r" style="grid-template-columns:900px 1fr">
+<div class="col" style="gap:14px">
+<img decoding="async" class="shot rise" src="img/08-api-key.png" alt="Создание API-ключа: права доступа по разделам и срок действия" style="width:900px;height:563px;--i:0">
+<p class="cap">Ключ доступа: только нужные разделы и срок действия</p>
+</div>
+<div class="col">
+<p class="eyebrow">БЕЗОПАСНОСТЬ</p>
+<h2>Безопасно по умолчанию</h2>
+<div class="col" style="gap:26px">
+<div class="step rise" style="--i:1"><p class="snum" style="width:56px;height:56px;font-size:24px">1</p><div class="sbody"><p class="stt" style="font-size:28px">Данные в России</p><p class="sts">Серверы и модели — на инфраструктуре Битрикс24, без VPN</p></div></div>
+<div class="step rise" style="--i:2"><p class="snum" style="width:56px;height:56px;font-size:24px">2</p><div class="sbody"><p class="stt" style="font-size:28px">Невидимые серверы</p><p class="sts">Black Hole закрыты из интернета, вход — через защищённый туннель</p></div></div>
+<div class="step rise" style="--i:3"><p class="snum" style="width:56px;height:56px;font-size:24px">3</p><div class="sbody"><p class="stt" style="font-size:28px">Ключи под контролем</p><p class="sts">Только нужные права, срок действия, отзыв в любой момент</p></div></div>
+<div class="step rise" style="--i:4"><p class="snum" style="width:56px;height:56px;font-size:24px">4</p><div class="sbody"><p class="stt" style="font-size:28px">Ничего без спроса</p><p class="sts">Удаление и массовые действия — только после подтверждения</p></div></div>
+</div>
+</div>
+</div>
+<p class="pn">12</p>
+<aside>Частый вопрос — а не утекут ли данные. Серверы и модели работают в России, серверы приложений закрыты из интернета, ключи выдаются с ограниченными правами. BitrixGPT не обучается на ваших данных, а агент не удалит ничего без подтверждения.</aside>
+</section>
+
+<!-- 13 · price -->
+<section id="price" class="slide spread" style="gap:32px">
+<div class="head"><p class="eyebrow">СТОИМОСТЬ</p><h2>Попробовать можно <span class="g">бесплатно</span></h2></div>
+<div class="grid3">
+<div class="glass rise" style="--i:0"><p class="big-num g">0 ₽</p><p class="txt">Коворк/Код на тарифе Free — включается автоматически</p></div>
+<div class="glass key rise" style="--i:1"><p class="big-num">30 дней</p><p class="txt">Возможности Ultra бесплатно — для 5 сотрудников, новым пользователям</p></div>
+<div class="glass rise" style="--i:2"><p class="big-num g">0 ₽</p><p class="txt">Бесплатный API-ключ и модели BitrixGPT 5 на Вайбкоде</p></div>
+</div>
+<p class="bar pop" style="--i:5">Понравилось? Дальше — тариф по объёму работы, <span class="g">со скидкой 80% на старте</span></p>
+<p class="pn">13</p>
+<aside>Начать можно без вложений: Free включается сам, новым пользователям дают 30 дней возможностей Ultra, а на Вайбкоде есть бесплатный API-ключ и бесплатные модели BitrixGPT 5. Серверы оплачиваются только за время работы, спящий сервер не тратит деньги. Тарифы — по данным cowork.bitrix24.ru на ноябрь 2026; точные условия под ваш портал посчитаем.</aside>
+</section>
+
+<!-- 14 · tariffs -->
+<section id="tariffs" class="slide" style="gap:36px">
+<div class="t-top">
+<div class="head"><p class="t-step">Для тех, кто ещё не покупал тариф</p><h2>Пользуйтесь Max и Ultra<br><span class="g">со скидкой 80%</span></h2><button type="button" class="calc-open rise" style="--i:6" data-ic="Calculator">Посчитать для своей команды</button></div>
+<div class="terms rise" style="--i:1"><p class="tt">Условия акции</p>
+<ul><li>Только на первую покупку</li><li>Один раз для одного сотрудника</li><li>На любую продолжительность тарифа</li><li>Не суммируется с другими предложениями</li></ul></div>
+</div>
+<div class="grid3">
+<div data-tariff="pro" class="pcard pc-pro rise" style="--i:2">
+<div class="prow"><p class="pname">Pro</p></div>
+<p class="ptag">Базовый объём</p>
+<p class="pdesc">Для повседневных задач</p>
+<p class="pold">Обычная стоимость</p>
+<p class="pbig">2 000</p>
+<p class="punit">вайбов / мес. за одного сотрудника</p>
+<p class="prub">= 2 000 ₽ в месяц</p>
+</div>
+<div data-tariff="max" class="pcard pc-max rise" style="--i:3">
+<div class="prow"><p class="pname">Max</p><p class="pbadge">−80%</p></div>
+<p class="ptag">В 5 раз больше Pro</p>
+<p class="pdesc">Для регулярной работы</p>
+<p class="pold"><span class="pstrike">10 000 вайбов</span> обычная цена</p>
+<p class="pbig c-max">2 000</p>
+<p class="punit">вайбов / мес. за сотрудника со скидкой</p>
+<p class="prub c-max">= 2 000 ₽ в месяц</p>
+</div>
+<div data-tariff="ultra" class="pcard pc-ultra rise" style="--i:4">
+<div class="prow"><p class="pname">Ultra</p><p class="pbadge">−80%</p></div>
+<p class="ptag">В 20 раз больше Pro</p>
+<p class="pdesc">Для интенсивной работы</p>
+<p class="pold"><span class="pstrike">20 000 вайбов</span> обычная цена</p>
+<p class="pbig c-ultra">4 000</p>
+<p class="punit">вайбов / мес. за сотрудника со скидкой</p>
+<p class="prub c-ultra">= 4 000 ₽ в месяц</p>
+</div>
+</div>
+<p class="cap">1 вайб = 1 ₽ · тариф Free бесплатно и включён у всех · по данным cowork.bitrix24.ru/sale</p>
+<div class="calc" id="calc" hidden role="dialog" aria-label="Калькулятор стоимости">
+<div class="calc-top">
+<div class="head"><p class="eyebrow">КАЛЬКУЛЯТОР</p><h2>Сколько это стоит <span class="g">для вашей команды</span></h2></div>
+<button type="button" class="calc-x" data-ic="X" aria-label="Закрыть калькулятор"></button>
+</div>
+<div class="calc-body">
+<div class="calc-form">
+<div class="fld"><p class="flbl">Тариф</p><div class="seg" data-k="tariff"><button type="button" data-v="pro">Pro</button><button type="button" data-v="max">Max</button><button type="button" data-v="ultra">Ultra</button></div></div>
+<div class="fld"><p class="flbl">Сотрудников</p><div class="staff"><button type="button" class="stp" data-d="-1" data-ic="Minus" aria-label="Меньше"></button><input type="range" id="cRange" step="1" aria-label="Число сотрудников"><button type="button" class="stp" data-d="1" data-ic="Plus" aria-label="Больше"></button><p class="staff-n" id="cStaff">10</p></div></div>
+<div class="fld"><p class="flbl">Срок</p><div class="seg" data-k="months"></div></div>
+<label class="chk"><input type="checkbox" id="cFirst" checked><span id="cFirstTxt">Первая покупка: скидка 80%</span></label>
+</div>
+<div class="glass key calc-res">
+<p class="clbl" id="cLbl">ИТОГО</p>
+<p class="pbig" id="cTotal">0</p>
+<p class="punit">вайбов</p>
+<p class="prub" id="cRub">= 0 ₽</p>
+<p class="pold" id="cOld"><span class="pstrike" id="cOldSum"></span> без скидки</p>
+<p class="csave" id="cSave"></p>
+<p class="cper" id="cPer"></p>
+</div>
+</div>
+<p class="cap">Предварительный расчёт по данным cowork.bitrix24.ru на ноябрь 2026 · 1 вайб = 1 ₽ · точные условия под ваш портал посчитаем</p>
+</div>
+<p class="pn">14</p>
+<aside>Тарифы отличаются объёмом работы с AI: Max — в 5 раз больше Pro, Ultra — в 20 раз. Скидка 80% действует один раз на первую покупку Max или Ultra для каждого сотрудника, на любой срок. После — обычная цена: 10 000 и 20 000 вайбов в месяц. Для тех, кто уже на платных тарифах, Битрикс24 даёт скидку 30–50% в зависимости от числа сотрудников. Пополнить вайбы можно пакетами 1 000, 5 000 и 25 000 рублей без НДС.</aside>
+</section>
+
+<!-- 15 · cta -->
+<section id="cta" class="slide center" style="gap:44px;padding:112px 128px">
+<p class="pill">СЛЕДУЮЩИЙ ШАГ</p>
+<h1 class="cta-title">Попробуйте <span class="g">уже на этой неделе</span></h1>
+<div class="grid3">
+<div class="glass rise" style="--i:1"><div class="step"><p class="snum">1</p><div class="sbody"><p class="stt">Демо на ваших задачах</p><p class="sts">Покажем агента на вашем портале</p></div></div></div>
+<div class="glass rise" style="--i:2"><div class="step"><p class="snum">2</p><div class="sbody"><p class="stt">Подключим</p><p class="sts">Коворк/Код и Вайбкод — под ключ</p></div></div></div>
+<div class="glass rise" style="--i:3"><div class="step"><p class="snum">3</p><div class="sbody"><p class="stt">Первое приложение</p><p class="sts">Соберём вместе — и оно сразу работает</p></div></div></div>
+</div>
+<p class="btn pop" style="--i:6">ЗАПИСАТЬСЯ НА ДЕМОНСТРАЦИЮ</p>
+<aside>Предлагаю начать с короткой демонстрации на ваших задачах. Найдём то, что сейчас отнимает больше всего времени, подключим агента и платформу и соберём первое приложение вместе с вами.</aside>
+</section>
+</div>
+</div>
+
+<div id="progress" aria-hidden="true"><i></i></div>
+
+<nav id="ui" aria-label="Управление презентацией">
+  <button type="button" id="bPrev" data-ic="ChevronLeft" title="Назад (←)" aria-label="Предыдущий слайд"></button>
+  <span id="counter" aria-live="polite">1 / 15</span>
+  <button type="button" id="bNext" data-ic="ChevronRight" title="Вперёд (→ или пробел)" aria-label="Следующий слайд"></button>
+  <span class="sep"></span>
+  <button type="button" id="bToc" data-ic="List" title="Содержание (T)" aria-label="Содержание"></button>
+  <button type="button" id="bTheme" title="Светлая или тёмная тема (D)" aria-label="Переключить тему"></button>
+  <button type="button" id="bNotes" data-ic="Notes" title="Режим докладчика (S)" aria-label="Режим докладчика"></button>
+  <button type="button" id="bFull" data-ic="Maximize" title="Во весь экран (F)" aria-label="Во весь экран"></button>
+</nav>
+
+<div id="toc" role="dialog" aria-modal="true" aria-label="Содержание">
+  <div class="toc-in">
+    <div class="toc-head">
+      <div class="toc-title">Содержание</div>
+      <button type="button" class="toc-x" data-ic="X" aria-label="Закрыть"></button>
+    </div>
+    <div id="tocList"></div>
+    <div class="keys">
+      <kbd>←</kbd> <kbd>→</kbd> <kbd>Пробел</kbd> листать ·
+      <kbd>T</kbd> содержание ·
+      <kbd>S</kbd> режим докладчика ·
+      <kbd>D</kbd> тема ·
+      <kbd>F</kbd> во весь экран ·
+      <kbd>C</kbd> калькулятор на слайде 14 ·
+      <kbd>Ctrl</kbd>+<kbd>P</kbd> сохранить в PDF ·
+      ссылка на слайд: адрес страницы с #8
+    </div>
+  </div>
+</div>
+
+<div id="lightbox" role="dialog" aria-modal="true" aria-label="Скриншот">
+  <img alt="">
+  <p></p>
+</div>
+
+<div id="presenter" aria-label="Режим докладчика">
+  <div class="p-col">
+    <div class="p-bar">
+      <span>Слайд <b id="pCounter">1 / 15</b></span>
+      <span id="pSection"></span>
+      <span class="p-grow"></span>
+      <span>Сейчас <b id="pClock">00:00</b></span>
+    </div>
+    <div class="p-frame"><iframe id="pCurFrame" title="Текущий слайд"></iframe></div>
+    <div class="p-ctrl">
+      <button type="button" class="p-btn" id="pPrev">← Назад</button>
+      <button type="button" class="p-btn primary" id="pNext">Вперёд →</button>
+      <span class="p-grow"></span>
+      <button type="button" class="p-btn" id="pTheme">Сменить тему</button>
+    </div>
+  </div>
+  <div class="p-col">
+    <p class="p-lbl">Следующий слайд</p>
+    <div class="p-frame small"><iframe id="pNextFrame" title="Следующий слайд"></iframe><div class="p-end" id="pEnd" hidden>Это последний слайд</div></div>
+    <div class="p-ctrl">
+      <span class="p-time" id="pTime">00:00</span>
+      <button type="button" class="p-btn" id="pPause">Пауза</button>
+      <button type="button" class="p-btn" id="pReset">Сброс</button>
+    </div>
+    <p class="p-lbl">Что говорить</p>
+    <p class="p-notes" id="pNotes"></p>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* Цены и условия: менять здесь. По данным cowork.bitrix24.ru на ноябрь 2026 */
+  var CONFIG = {
+    rubPerVibe: 1,
+    discount: 0.8,
+    tariffs: {
+      pro:   { name: 'Pro',   price: 2000,  discountable: false },
+      max:   { name: 'Max',   price: 10000, discountable: true },
+      ultra: { name: 'Ultra', price: 20000, discountable: true }
+    },
+    staff: { min: 1, max: 100, start: 10 },
+    months: [1, 3, 6, 12],
+    startTariff: 'max',
+    startMonths: 1
+  };
+
+  var SECTIONS = [
+    { title: 'Зачем это нужно и что такое Коворк/Код и Вайбкод', start: 'cover' },
+    { title: 'Коворк: AI-агент для ежедневной работы', start: 'cowork' },
+    { title: 'Код и Вайбкод: свои приложения без программистов', start: 'statement' },
+    { title: 'Безопасность, стоимость и следующий шаг', start: 'safe' }
+  ];
+
+  var ICONS = {
+    Book: '<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>',
+    Globe: '<circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/>',
+    Users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+    Database: '<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/>',
+    Link: '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
+    Lightbulb: '<path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/>',
+    CheckCircle: '<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',
+    Chart: '<path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/>',
+    Lock: '<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+    Code: '<path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/>',
+    Clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+    Warning: '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+    ChevronLeft: '<path d="m15 18-6-6 6-6"/>',
+    ChevronRight: '<path d="m9 18 6-6-6-6"/>',
+    List: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+    Notes: '<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/><path d="M6 8h7"/><path d="M6 12h5"/>',
+    Maximize: '<path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/>',
+    Minimize: '<path d="M8 3v3a2 2 0 0 1-2 2H3"/><path d="M21 8h-3a2 2 0 0 1-2-2V3"/><path d="M3 16h3a2 2 0 0 1 2 2v3"/><path d="M16 21v-3a2 2 0 0 1 2-2h3"/>',
+    Sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>',
+    Moon: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
+    X: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+    Calculator: '<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8"/><path d="M16 14v4"/><path d="M16 10h.01"/><path d="M12 10h.01"/><path d="M8 10h.01"/><path d="M12 14h.01"/><path d="M8 14h.01"/><path d="M12 18h.01"/><path d="M8 18h.01"/>',
+    Minus: '<path d="M5 12h14"/>',
+    Plus: '<path d="M5 12h14"/><path d="M12 5v14"/>'
+  };
+  function svg(name) {
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONS[name] || '') + '</svg>';
+  }
+
+  var params = new URLSearchParams(location.search);
+  var MODE = params.has('presenter') ? 'presenter' : (params.has('embed') ? 'embed' : 'main');
+  var STATIC = params.has('static');
+  var root = document.documentElement;
+  var body = document.body;
+  body.className = 'mode-' + MODE + (STATIC ? ' static' : '');
+  var reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
+  function fmt(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' '); }
+  function $(id) { return document.getElementById(id); }
+
+  /* Иконки */
+  document.querySelectorAll('x-icon').forEach(function (el) { el.innerHTML = svg(el.getAttribute('name')); });
+  document.querySelectorAll('[data-ic]').forEach(function (el) { el.insertAdjacentHTML('afterbegin', svg(el.dataset.ic)); });
+
+  /* Слайды */
+  var stage = $('stage');
+  var slides = Array.prototype.slice.call(stage.querySelectorAll(':scope > .slide'));
+  var N = slides.length;
+  var cur = -1;
+  slides.forEach(function (s, i) {
+    s.setAttribute('role', 'group');
+    s.setAttribute('aria-roledescription', 'слайд');
+    s.setAttribute('aria-label', (i + 1) + ' из ' + N);
+    s.setAttribute('aria-hidden', 'true');
+  });
+
+  function clamp(i) { return Math.max(0, Math.min(N - 1, i)); }
+  function indexFromHash() {
+    var h = decodeURIComponent(location.hash.slice(1));
+    if (!h) return 0;
+    if (/^\d+$/.test(h)) return clamp(parseInt(h, 10) - 1);
+    var i = slides.findIndex(function (s) { return s.id === h; });
+    return i < 0 ? 0 : i;
+  }
+  function sectionOf(i) {
+    var res = SECTIONS[0];
+    SECTIONS.forEach(function (sec) {
+      var start = slides.findIndex(function (s) { return s.id === sec.start; });
+      if (start > -1 && i >= start) res = sec;
+    });
+    return res;
+  }
+  function titleOf(s) {
+    var h = s.querySelector('h1, h2');
+    if (!h) return '';
+    var c = h.cloneNode(true);
+    c.querySelectorAll('br').forEach(function (br) { br.replaceWith(' '); });
+    return c.textContent.replace(/\s+/g, ' ').trim();
+  }
+
+  /* Счётчики: цифры считаются от нуля при показе слайда */
+  slides.forEach(function (s) {
+    s.querySelectorAll('.mnow, .big-num, .pbig').forEach(function (el) {
+      if (el.closest('.calc')) return;
+      var m = el.textContent.match(/\d[\d\s ]*\d|\d/);
+      if (!m) return;
+      var v = parseInt(m[0].replace(/\D/g, ''), 10);
+      if (!v) return;
+      el.dataset.orig = el.textContent;
+      el.dataset.count = v;
+      el.dataset.pre = el.textContent.slice(0, m.index);
+      el.dataset.post = el.textContent.slice(m.index + m[0].length);
+    });
+  });
+  function runCounts(s) {
+    if (reduceMotion || STATIC) return;
+    s.querySelectorAll('[data-count]').forEach(function (el) {
+      var target = +el.dataset.count, pre = el.dataset.pre, post = el.dataset.post;
+      var delay = (parseFloat(getComputedStyle(el).getPropertyValue('--i')) || 0) * 80 + 150;
+      var tok = (el._tok || 0) + 1; el._tok = tok;
+      var t0 = null, dur = 900;
+      el.textContent = pre + '0' + post;
+      function step(t) {
+        if (el._tok !== tok) return;
+        if (t0 === null) t0 = t + delay;
+        var k = Math.min(1, Math.max(0, (t - t0) / dur));
+        var e = 1 - Math.pow(1 - k, 3);
+        el.textContent = pre + fmt(target * e) + post;
+        if (k < 1) requestAnimationFrame(step); else el.textContent = el.dataset.orig;
+      }
+      requestAnimationFrame(step);
+    });
+  }
+  function resetCounts() {
+    document.querySelectorAll('#stage [data-count]').forEach(function (el) { el._tok = (el._tok || 0) + 1; el.textContent = el.dataset.orig; });
+  }
+  window.addEventListener('beforeprint', resetCounts);
+
+  /* Масштаб сцены под окно */
+  function fit() {
+    var vw = window.innerWidth, vh = window.innerHeight;
+    var k = Math.min(vw / 1920, vh / 1080);
+    stage.style.transform = 'translate(' + (vw - 1920 * k) / 2 + 'px,' + (vh - 1080 * k) / 2 + 'px) scale(' + k + ')';
+  }
+  window.addEventListener('resize', fit);
+  fit();
+
+  /* Синхронизация с окном докладчика */
+  var channel = null;
+  if (MODE !== 'embed' && 'BroadcastChannel' in window) {
+    channel = new BroadcastChannel('vibecode-deck');
+    channel.onmessage = function (e) {
+      var d = e.data || {};
+      if (d.type === 'go') go(d.n, { remote: true });
+      if (d.type === 'theme') setTheme(d.theme, { remote: true });
+      if (d.type === 'hello' && MODE === 'main') channel.postMessage({ type: 'go', n: cur });
+    };
+  }
+
+  function go(i, opts) {
+    opts = opts || {};
+    i = clamp(i);
+    if (i === cur) return;
+    if (cur > -1) {
+      slides[cur].classList.remove('active');
+      slides[cur].setAttribute('aria-hidden', 'true');
+      closeCalc();
+    }
+    cur = i;
+    var s = slides[i];
+    s.classList.add('active');
+    s.setAttribute('aria-hidden', 'false');
+    if (!opts.fromHash) {
+      try { history.replaceState(null, '', location.pathname + location.search + '#' + (i + 1)); } catch (e) {}
+    }
+    $('progress').firstElementChild.style.width = ((i + 1) / N * 100) + '%';
+    $('counter').textContent = (i + 1) + ' / ' + N;
+    runCounts(s);
+    if (MODE === 'presenter') updatePresenter();
+    if (channel && !opts.remote) channel.postMessage({ type: 'go', n: i });
+    if (tocBuilt) markToc();
+  }
+  function next() { go(cur + 1); }
+  function prev() { go(cur - 1); }
+  window.addEventListener('hashchange', function () { go(indexFromHash(), { fromHash: true }); });
+
+  /* Тема */
+  function setTheme(t, opts) {
+    opts = opts || {};
+    root.dataset.theme = t;
+    $('bTheme').innerHTML = svg(t === 'dark' ? 'Sun' : 'Moon');
+    if (MODE === 'presenter') {
+      [$('pCurFrame'), $('pNextFrame')].forEach(function (f) {
+        try { f.contentDocument.documentElement.dataset.theme = t; } catch (e) {}
+      });
+    }
+    if (opts.user) {
+      store('vibe-theme', t);
+      if (params.has('theme')) {
+        params.delete('theme');
+        var q = params.toString();
+        try { history.replaceState(null, '', location.pathname + (q ? '?' + q : '') + location.hash); } catch (e) {}
+      }
+    }
+    if (channel && !opts.remote) channel.postMessage({ type: 'theme', theme: t });
+  }
+  function toggleTheme() { setTheme(root.dataset.theme === 'dark' ? 'light' : 'dark', { user: true }); }
+  setTheme(root.dataset.theme === 'dark' ? 'dark' : 'light', { remote: true });
+
+  /* Полноэкранный режим */
+  var canFull = !!(document.documentElement.requestFullscreen);
+  if (!canFull) $('bFull').hidden = true;
+  function toggleFull() {
+    if (!canFull) return;
+    if (document.fullscreenElement) document.exitFullscreen();
+    else document.documentElement.requestFullscreen().catch(function () {});
+  }
+  document.addEventListener('fullscreenchange', function () {
+    $('bFull').innerHTML = svg(document.fullscreenElement ? 'Minimize' : 'Maximize');
+  });
+
+  /* Содержание с миниатюрами */
+  var toc = $('toc'), tocBuilt = false;
+  function buildToc() {
+    var list = $('tocList');
+    var bySec = SECTIONS.map(function (sec) {
+      return { sec: sec, start: slides.findIndex(function (s) { return s.id === sec.start; }) };
+    });
+    bySec.forEach(function (b, k) {
+      var end = k + 1 < bySec.length ? bySec[k + 1].start : N;
+      var wrap = document.createElement('div');
+      wrap.className = 'toc-sec';
+      wrap.innerHTML = '<p class="toc-sec-t">' + (k + 1) + ' · ' + b.sec.title + '</p><div class="toc-grid"></div>';
+      var grid = wrap.lastChild;
+      for (var i = b.start; i < end; i++) {
+        var item = document.createElement('button');
+        item.type = 'button';
+        item.className = 'toc-item';
+        item.dataset.n = i;
+        var th = document.createElement('div');
+        th.className = 'thumb';
+        var clone = slides[i].cloneNode(true);
+        clone.removeAttribute('id');
+        clone.classList.remove('active');
+        clone.removeAttribute('aria-hidden');
+        clone.querySelectorAll('[id]').forEach(function (e) { e.removeAttribute('id'); });
+        clone.querySelectorAll('.calc, aside').forEach(function (e) { e.remove(); });
+        clone.querySelectorAll('[data-count]').forEach(function (e) { e.textContent = e.dataset.orig; });
+        clone.querySelectorAll('button, input').forEach(function (e) { e.tabIndex = -1; });
+        th.appendChild(clone);
+        var meta = document.createElement('div');
+        meta.className = 'toc-meta';
+        meta.innerHTML = '<span class="toc-n">' + String(i + 1).padStart(2, '0') + '</span><span></span>';
+        meta.lastChild.textContent = titleOf(slides[i]);
+        item.appendChild(th);
+        item.appendChild(meta);
+        grid.appendChild(item);
+      }
+      list.appendChild(wrap);
+    });
+    list.addEventListener('click', function (e) {
+      var b = e.target.closest('.toc-item');
+      if (!b) return;
+      closeToc();
+      go(+b.dataset.n);
+    });
+    tocBuilt = true;
+  }
+  function markToc() {
+    toc.querySelectorAll('.toc-item').forEach(function (b) { b.classList.toggle('cur', +b.dataset.n === cur); });
+  }
+  function openToc() {
+    if (!tocBuilt) buildToc();
+    markToc();
+    toc.classList.add('open');
+    var c = toc.querySelector('.toc-item.cur');
+    if (c) { c.focus({ preventScroll: true }); c.scrollIntoView({ block: 'center' }); }
+  }
+  function closeToc() { toc.classList.remove('open'); }
+  toc.querySelector('.toc-x').addEventListener('click', closeToc);
+
+  /* Увеличение скриншотов */
+  var lb = $('lightbox');
+  if (MODE === 'main') {
+    stage.addEventListener('click', function (e) {
+      var img = e.target.closest('.shot');
+      if (!img) return;
+      lb.querySelector('img').src = img.src;
+      lb.querySelector('img').alt = img.alt;
+      lb.querySelector('p').textContent = img.alt;
+      lb.classList.add('open');
+    });
+  }
+  lb.addEventListener('click', function () { lb.classList.remove('open'); });
+
+  /* Калькулятор */
+  var calc = $('calc');
+  var cs = { tariff: CONFIG.startTariff, staff: CONFIG.staff.start, months: CONFIG.startMonths, first: true };
+  function monthsLabel(m) { return m + ' мес.'; }
+  function renderCalc() {
+    if (!calc) return;
+    var t = CONFIG.tariffs[cs.tariff];
+    var disc = t.discountable && cs.first;
+    var perMonth = t.price * (disc ? 1 - CONFIG.discount : 1);
+    var total = perMonth * cs.staff * cs.months;
+    var regular = t.price * cs.staff * cs.months;
+    calc.querySelectorAll('.seg button').forEach(function (b) {
+      var k = b.parentNode.dataset.k;
+      b.setAttribute('aria-pressed', String(String(cs[k]) === b.dataset.v));
+    });
+    var range = $('cRange');
+    range.value = cs.staff;
+    range.style.setProperty('--p', ((cs.staff - CONFIG.staff.min) / (CONFIG.staff.max - CONFIG.staff.min) * 100) + '%');
+    $('cStaff').textContent = cs.staff;
+    var chk = $('cFirst');
+    chk.disabled = !t.discountable;
+    chk.checked = t.discountable && cs.first;
+    chk.parentNode.classList.toggle('off', !t.discountable);
+    $('cFirstTxt').textContent = t.discountable
+      ? 'Первая покупка: скидка ' + Math.round(CONFIG.discount * 100) + '% на ' + t.name
+      : 'На Pro скидки нет, она действует только на Max и Ultra';
+    $('cLbl').textContent = 'ИТОГО · ' + t.name + ' · ' + cs.staff + ' сотр. · ' + monthsLabel(cs.months);
+    $('cTotal').textContent = fmt(total);
+    $('cRub').textContent = '= ' + fmt(total * CONFIG.rubPerVibe) + ' ₽';
+    $('cOld').hidden = !disc;
+    $('cOldSum').textContent = fmt(regular) + ' вайбов';
+    $('cSave').hidden = !disc;
+    $('cSave').textContent = 'Экономия ' + fmt(regular - total) + ' вайбов';
+    $('cPer').textContent = fmt(perMonth) + ' вайбов в месяц за одного сотрудника';
+  }
+  function openCalc(tariff) {
+    if (!calc) return;
+    if (tariff) cs.tariff = tariff;
+    renderCalc();
+    calc.hidden = false;
+    calc.classList.add('open');
+    calc.querySelector('.seg button[aria-pressed="true"]').focus({ preventScroll: true });
+  }
+  function closeCalc() {
+    if (!calc || calc.hidden) return;
+    calc.classList.remove('open');
+    calc.hidden = true;
+  }
+  if (calc) {
+    var monthsSeg = calc.querySelector('.seg[data-k="months"]');
+    monthsSeg.innerHTML = CONFIG.months.map(function (m) { return '<button type="button" data-v="' + m + '">' + monthsLabel(m) + '</button>'; }).join('');
+    var range = $('cRange');
+    range.min = CONFIG.staff.min; range.max = CONFIG.staff.max;
+    calc.addEventListener('click', function (e) {
+      var b = e.target.closest('.seg button');
+      if (b) {
+        var k = b.parentNode.dataset.k;
+        cs[k] = k === 'months' ? +b.dataset.v : b.dataset.v;
+        renderCalc();
+      }
+      var st = e.target.closest('.stp');
+      if (st) { cs.staff = Math.max(CONFIG.staff.min, Math.min(CONFIG.staff.max, cs.staff + +st.dataset.d)); renderCalc(); }
+      if (e.target.closest('.calc-x')) closeCalc();
+    });
+    range.addEventListener('input', function () { cs.staff = +range.value; renderCalc(); });
+    $('cFirst').addEventListener('change', function (e) { cs.first = e.target.checked; renderCalc(); });
+    var tSlide = calc.closest('.slide');
+    tSlide.querySelector('.calc-open').addEventListener('click', function () { openCalc(); });
+    tSlide.querySelectorAll('.pcard[data-tariff]').forEach(function (p) {
+      p.addEventListener('click', function () { openCalc(p.dataset.tariff); });
+    });
+    if (MODE !== 'main') tSlide.querySelector('.calc-open').tabIndex = -1;
+  }
+
+  /* Клавиатура */
+  document.addEventListener('keydown', function (e) {
+    if (MODE === 'embed') return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    var tag = (e.target.tagName || '').toLowerCase();
+    var inField = tag === 'input' || tag === 'textarea' || tag === 'select';
+    if (e.key === 'Escape') {
+      if (lb.classList.contains('open')) return lb.classList.remove('open');
+      if (toc.classList.contains('open')) return closeToc();
+      if (calc && !calc.hidden) return closeCalc();
+      return;
+    }
+    if (lb.classList.contains('open')) { lb.classList.remove('open'); return; }
+    if (toc.classList.contains('open')) {
+      if (e.code === 'KeyT') closeToc();
+      return;
+    }
+    if (inField && (e.key.indexOf('Arrow') === 0 || e.key === 'Home' || e.key === 'End')) return;
+    var onButton = tag === 'button';
+    switch (e.key) {
+      case 'ArrowRight': case 'ArrowDown': case 'PageDown': e.preventDefault(); next(); return;
+      case 'ArrowLeft': case 'ArrowUp': case 'PageUp': e.preventDefault(); prev(); return;
+      case ' ': case 'Enter':
+        if (onButton) return;
+        e.preventDefault(); if (e.shiftKey) prev(); else next(); return;
+      case 'Backspace': e.preventDefault(); prev(); return;
+      case 'Home': e.preventDefault(); go(0); return;
+      case 'End': e.preventDefault(); go(N - 1); return;
+    }
+    switch (e.code) {
+      case 'KeyT': case 'KeyG': openToc(); return;
+      case 'KeyD': toggleTheme(); return;
+      case 'KeyF': if (MODE === 'main') toggleFull(); return;
+      case 'KeyS': if (MODE === 'main') openPresenter(); return;
+      case 'KeyC': if (calc && slides[cur] === calc.closest('.slide')) { if (calc.hidden) openCalc(); else closeCalc(); } return;
+    }
+  });
+
+  /* Свайпы */
+  if (MODE === 'main') {
+    var tx = null, ty = null;
+    $('viewport').addEventListener('touchstart', function (e) {
+      if (e.touches.length !== 1) { tx = null; return; }
+      tx = e.touches[0].clientX; ty = e.touches[0].clientY;
+    }, { passive: true });
+    $('viewport').addEventListener('touchend', function (e) {
+      if (tx === null) return;
+      if (e.target.closest && e.target.closest('input')) { tx = null; return; }
+      var dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty;
+      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) { if (dx < 0) next(); else prev(); }
+      tx = null;
+    }, { passive: true });
+  }
+
+  /* Панель управления: прячется, если мышь не двигается */
+  var idleTimer = null;
+  function wake() {
+    body.classList.remove('idle');
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(function () {
+      if (!$('ui').matches(':hover')) body.classList.add('idle');
+    }, 2500);
+  }
+  if (MODE === 'main') {
+    ['mousemove', 'mousedown', 'keydown', 'touchstart'].forEach(function (ev) { document.addEventListener(ev, wake, { passive: true }); });
+    wake();
+  }
+  $('bPrev').addEventListener('click', prev);
+  $('bNext').addEventListener('click', next);
+  $('bToc').addEventListener('click', openToc);
+  $('bTheme').addEventListener('click', toggleTheme);
+  $('bFull').addEventListener('click', toggleFull);
+  $('bNotes').addEventListener('click', openPresenter);
+
+  /* Режим докладчика */
+  function baseUrl() { return location.pathname; }
+  function openPresenter() {
+    var url = baseUrl() + '?presenter&theme=' + root.dataset.theme + '#' + (cur + 1);
+    var w = window.open(url, 'vibecode-presenter', 'width=1280,height=800');
+    if (!w) location.href = url;
+  }
+  var pFramesReady = false;
+  function frameUrl(n, stat) {
+    return baseUrl() + '?embed' + (stat ? '&static' : '') + '&theme=' + root.dataset.theme + '#' + (n + 1);
+  }
+  function setFrame(f, n, stat) {
+    if (!pFramesReady) { f.src = frameUrl(n, stat); return; }
+    try { f.contentWindow.location.replace(frameUrl(n, stat)); } catch (e) { f.src = frameUrl(n, stat); }
+  }
+  function updatePresenter() {
+    setFrame($('pCurFrame'), cur, false);
+    var last = cur >= N - 1;
+    $('pEnd').hidden = !last;
+    if (!last) setFrame($('pNextFrame'), cur + 1, true);
+    pFramesReady = true;
+    $('pCounter').textContent = (cur + 1) + ' / ' + N;
+    $('pSection').textContent = sectionOf(cur).title;
+    var a = slides[cur].querySelector('aside');
+    $('pNotes').textContent = a ? a.textContent.trim() : '';
+    document.title = (cur + 1) + ' / ' + N + ' · Режим докладчика';
+  }
+  if (MODE === 'presenter') {
+    $('pPrev').addEventListener('click', prev);
+    $('pNext').addEventListener('click', next);
+    $('pTheme').addEventListener('click', toggleTheme);
+    var started = Date.now(), paused = 0, pauseAt = null;
+    function two(n) { return (n < 10 ? '0' : '') + n; }
+    function tick() {
+      var now = Date.now();
+      var ms = (pauseAt || now) - started - paused;
+      var s = Math.floor(ms / 1000), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60;
+      $('pTime').textContent = (h ? h + ':' : '') + two(m) + ':' + two(s % 60);
+      var d = new Date();
+      $('pClock').textContent = two(d.getHours()) + ':' + two(d.getMinutes());
+    }
+    $('pPause').addEventListener('click', function () {
+      if (pauseAt) { paused += Date.now() - pauseAt; pauseAt = null; this.textContent = 'Пауза'; }
+      else { pauseAt = Date.now(); this.textContent = 'Продолжить'; }
+      tick();
+    });
+    $('pReset').addEventListener('click', function () { started = Date.now(); paused = 0; if (pauseAt) pauseAt = started; tick(); });
+    setInterval(tick, 500);
+    tick();
+  }
+
+  go(indexFromHash(), { fromHash: true, remote: MODE !== 'main' });
+  if (MODE === 'presenter' && channel) channel.postMessage({ type: 'hello' });
+})();
+</script>
+</body>
+</html>
