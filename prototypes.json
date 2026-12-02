@@ -33,6 +33,12 @@
   ],
   "projects": [
     {
+      "id": "wejet",
+      "name": "WeJET",
+      "url": "https://wejet.ru/",
+      "description": "Внутренние материалы и презентации WeJET"
+    },
+    {
       "id": "est",
       "name": "ЭСТ",
       "url": "https://est-group.ru/",
@@ -43,12 +49,6 @@
       "name": "SIBER",
       "url": "https://siber.ru/",
       "description": "Отчёты по сделкам в Битрикс24"
-    },
-    {
-      "id": "wejet",
-      "name": "WeJET",
-      "url": "https://wejet.ru/",
-      "description": "Внутренние материалы и презентации WeJET"
     }
   ],
   "prototypes": [
@@ -162,17 +162,6 @@
       "owner": "Сергей Смирнов"
     },
     {
-      "id": "wejet-vibecode",
-      "project": "wejet",
-      "title": "Коворк/Код и Вайбкод: презентация",
-      "path": "wejet/vibecode/index.html",
-      "description": "Веб-версия клиентской презентации о новинках Битрикс24: 15 слайдов, светлая и тёмная темы, режим докладчика, калькулятор тарифов.",
-      "status": "draft",
-      "statusDate": "2026-12-02",
-      "owner": "Сергей Смирнов",
-      "files": [
-        "wejet/vibecode/index.html"
-      ],
       "screens": [
         {
           "label": "Как это работает",
@@ -192,20 +181,20 @@
           "label": "Лендинг",
           "url": "wejet/vibecode/landing.html"
         }
-      ]
-    },
-    {
-      "id": "wejet-vibecode-landing",
+      ],
+      "files": [
+        "wejet/vibecode/index.html"
+      ],
+      "id": "wejet-vibecode",
       "project": "wejet",
-      "title": "Коворк/Код и Вайбкод: лендинг",
-      "path": "wejet/vibecode/landing.html",
-      "description": "Одностраничный сайт на основе презентации: те же блоки, калькулятор тарифов, частые вопросы и форма заявки на демонстрацию (заглушка).",
+      "title": "Коворк/Код и Вайбкод: презентация",
+      "path": "wejet/vibecode/index.html",
+      "description": "Веб-версия клиентской презентации о новинках Битрикс24: 15 слайдов, светлая и тёмная темы, режим докладчика, калькулятор тарифов.",
       "status": "draft",
       "statusDate": "2026-12-02",
-      "owner": "Сергей Смирнов",
-      "files": [
-        "wejet/vibecode/landing.html"
-      ],
+      "owner": "Сергей Смирнов"
+    },
+    {
       "screens": [
         {
           "label": "Стоимость и калькулятор",
@@ -225,7 +214,18 @@
           "label": "Презентация",
           "url": "wejet/vibecode/"
         }
-      ]
+      ],
+      "files": [
+        "wejet/vibecode/landing.html"
+      ],
+      "id": "wejet-vibecode-landing",
+      "project": "wejet",
+      "title": "Коворк/Код и Вайбкод: лендинг",
+      "path": "wejet/vibecode/landing.html",
+      "description": "Одностраничный сайт на основе презентации: те же блоки, калькулятор тарифов, частые вопросы и форма заявки на демонстрацию (заглушка).",
+      "status": "draft",
+      "statusDate": "2026-12-02",
+      "owner": "Сергей Смирнов"
     }
   ]
 }
