@@ -3,3 +3,6 @@ _site/
 # Локальные скиллы Claude (не публикуются на сайте)
 .claude/skills/
 .impeccable/
+# Файлы контекста Impeccable по клиентам (внутренние, не публикуются)
+*/PRODUCT.md
+*/DESIGN.md
