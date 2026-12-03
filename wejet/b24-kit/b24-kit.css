@@ -232,7 +232,7 @@ a:hover { text-decoration: underline; }
   border-radius: var(--ui-border-radius-circle);
   background: var(--b24k-panel-2);
   color: var(--b24k-text);
-  font-size: var(--ui-font-size-4xs);
+  font-size: var(--ui-font-size-3xs);
   font-weight: var(--ui-font-weight-semi-bold);
   letter-spacing: .02em;
 }
@@ -247,7 +247,7 @@ a:hover { text-decoration: underline; }
   margin-bottom: 18px;
 }
 .b24k-topnav { display: flex; gap: 2px; overflow-x: auto; min-width: 0; }
-.b24k-topnav a {
+.b24k-topnav a, .b24k-topnav > button {
   display: inline-flex; align-items: center;
   min-height: 40px; padding: 0 14px;
   border-radius: var(--b24k-radius-sm);
@@ -255,8 +255,9 @@ a:hover { text-decoration: underline; }
   font-size: var(--ui-font-size-lg);
   white-space: nowrap;
 }
-.b24k-topnav a:hover { background: var(--b24k-hover); text-decoration: none; }
-.b24k-topnav a.is-active { background: var(--b24k-panel); color: var(--b24k-text); }
+.b24k-topnav > button { border: 0; background: none; font: inherit; font-size: var(--ui-font-size-lg); cursor: pointer; }
+.b24k-topnav a:hover, .b24k-topnav > button:hover { background: var(--b24k-hover); text-decoration: none; }
+.b24k-topnav a.is-active, .b24k-topnav > button.is-active { background: var(--b24k-panel); color: var(--b24k-text); }
 .b24k-topbar__actions { margin-left: auto; display: flex; gap: 8px; align-items: center; }
 
 /* Заголовок страницы и главные действия */
@@ -499,9 +500,11 @@ a:hover { text-decoration: underline; }
   white-space: nowrap;
   align-self: flex-start;
 }
-.b24k-tag.is-bad { background: var(--ui-color-design-tinted-alert-bg); color: var(--ui-color-design-tinted-alert-content); }
-.b24k-tag.is-warn { background: var(--ui-color-design-tinted-warning-bg); color: var(--ui-color-design-tinted-warning-content); }
-.b24k-tag.is-ok { background: var(--ui-color-design-tinted-success-bg); color: var(--ui-color-design-tinted-success-content); }
+/* Текст смысловых меток смешан с основным цветом текста: чистые
+   tinted-content Air дают на своих фонах 2,3–3:1, ниже нормы 4,5:1. */
+.b24k-tag.is-bad { background: var(--ui-color-design-tinted-alert-bg); color: color-mix(in srgb, var(--ui-color-design-tinted-alert-content) 55%, var(--b24k-text)); }
+.b24k-tag.is-warn { background: var(--ui-color-design-tinted-warning-bg); color: color-mix(in srgb, var(--ui-color-design-tinted-warning-content) 45%, var(--b24k-text)); }
+.b24k-tag.is-ok { background: var(--ui-color-design-tinted-success-bg); color: color-mix(in srgb, var(--ui-color-design-tinted-success-content) 50%, var(--b24k-text)); }
 .b24k-tag.is-info { background: var(--ui-color-design-tinted-bg); color: var(--ui-color-design-tinted-content); }
 
 /* ---------- Уведомление в потоке ---------- */
@@ -654,12 +657,14 @@ a:hover { text-decoration: underline; }
 
 @media (max-width: 900px) {
   .b24k-app { grid-template-columns: minmax(0, 1fr); }
-  .b24k-sidebar { position: static; height: auto; flex-direction: row; overflow-x: auto; padding: 8px; }
-  .b24k-sidebar__group, .b24k-sidebar__logo { display: none; }
-  .b24k-menu-item { flex: 0 0 auto; }
+  .b24k-sidebar { display: none; }
+  .b24k-stages { overflow-x: auto; }
+  .b24k-stage { flex: 0 0 auto; }
   .b24k-main { padding: 0 12px 24px; }
   .b24k-topbar__actions { display: none; }
   .b24k-cols { grid-template-columns: minmax(0, 1fr); }
   .b24k-search { min-width: 0; flex: 1 1 100%; }
+  .b24k-header { flex-wrap: wrap; }
+  .b24k-header__actions { margin-left: 0; flex: 1 1 100%; flex-wrap: wrap; }
   .b24k-slider { width: calc(100vw - 50px); }
 }
