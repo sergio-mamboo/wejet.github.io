@@ -50,6 +50,12 @@
   --b24k-bad: var(--ui-color-accent-main-alert);
 }
 
+/* Тёмная тема: насыщенный синий текст на тёмном «вибрирует» и режет глаз.
+   Ссылки делаем мягче — смесь синего с цветом текста (контраст остаётся > 7:1). */
+.dark {
+  --b24k-link: color-mix(in srgb, var(--ui-color-accent-main-link) 35%, var(--ui-color-base-1));
+}
+
 :root {
   --b24k-radius-sheet: var(--ui-border-radius-2xl);  /* панели, блоки слайдера */
   --b24k-radius: var(--ui-border-radius-lg);         /* карточки, меню */
