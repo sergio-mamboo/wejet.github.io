@@ -332,6 +332,47 @@
       "status": "draft",
       "statusDate": "2026-12-02",
       "owner": "Сергей Смирнов"
+    },
+    {
+      "screens": [
+        {
+          "label": "Демо: грид, канбан, панели",
+          "url": "wejet/b24-kit/"
+        },
+        {
+          "label": "Тёмная тема",
+          "url": "wejet/b24-kit/?theme=dark"
+        },
+        {
+          "label": "Слайдер",
+          "url": "wejet/b24-kit/?open=slider"
+        },
+        {
+          "label": "Попап",
+          "url": "wejet/b24-kit/?open=popup"
+        },
+        {
+          "label": "Меню «Ещё»",
+          "url": "wejet/b24-kit/?open=menu"
+        }
+      ],
+      "links": [
+        {
+          "label": "Пример: ЭСТ, вариант А",
+          "url": "est/index-air.html"
+        }
+      ],
+      "files": [
+        "wejet/b24-kit/index.html",
+        "wejet/b24-kit/b24-kit.css"
+      ],
+      "id": "wejet-b24-kit",
+      "project": "wejet",
+      "title": "Набор Б24 (Air): демо компонентов",
+      "description": "Внутренний набор для прототипов в стиле Битрикс24 Air на официальных токенах дизайна: обои, меню и шапка портала, грид, канбан, слайдер, попап, меню. Подключается одной строкой CSS.",
+      "status": "internal",
+      "statusDate": "2026-12-03",
+      "owner": "Сергей Смирнов"
     }
   ]
 }
