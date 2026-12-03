@@ -1,0 +1,1032 @@
+<!doctype html>
+<html lang="ru" class="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Рабочее место РП</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Прототип РП ЭСТ, вариант Б: «инженерный лист». Свой стиль, без набора Б24.
+   Бумага и тушь, тонкие линии вместо карточек, латунь ЭСТ — единственный акцент,
+   красный и янтарь — только тревоги, разрывы — чертёжной штриховкой. */
+:root{
+  --field:#ECEEEB;--grid:rgba(29,29,27,.045);--sheet:#FFFFFF;--sheet-2:#F6F7F4;
+  --ink:#1D1D1B;--ink-2:#45453F;--muted:#64645D;
+  --rule:#D6D8D2;--rule-2:#E7E8E3;--rule-strong:#9C9D96;
+  --brass:#B39A5B;--brass-ink:#76612B;--brass-wash:#F3EEE0;
+  --bad:#C23B30;--bad-ink:#A2261C;--bad-soft:#FBEBE9;
+  --warn:#C88A1C;--warn-ink:#87570C;--warn-soft:#FBF1DE;
+  --ok:#3E7B4F;--ok-ink:#2D633E;--ok-soft:#E7F1E9;
+  --ai:#5A55B0;--ai-ink:#443F97;--ai-soft:#EEEDF8;
+  --shadow:0 10px 30px rgba(29,29,27,.14),0 2px 6px rgba(29,29,27,.08);
+  --scrim:rgba(29,29,27,.32);
+  --font:'Golos Text',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  color-scheme:light;
+}
+.dark{
+  --field:#111315;--grid:rgba(231,229,223,.035);--sheet:#1A1D20;--sheet-2:#212529;
+  --ink:#E8E6E0;--ink-2:#C4C2BB;--muted:#9D9B94;
+  --rule:#353A3F;--rule-2:#2A2E33;--rule-strong:#6C7074;
+  --brass:#C6AE78;--brass-ink:#D8C28E;--brass-wash:#2C2920;
+  --bad:#EC6B5F;--bad-ink:#F49A8F;--bad-soft:#3A201D;
+  --warn:#DDA23F;--warn-ink:#EDC06E;--warn-soft:#342A17;
+  --ok:#6CAF7E;--ok-ink:#8FC89D;--ok-soft:#1B2D21;
+  --ai:#9C97E8;--ai-ink:#B9B5F2;--ai-soft:#26243E;
+  --shadow:0 12px 34px rgba(0,0,0,.5),0 2px 6px rgba(0,0,0,.4);
+  --scrim:rgba(0,0,0,.5);
+  color-scheme:dark;
+}
+/* имена, на которые опирается логика экранов */
+:root,.light,.dark{
+  --bg:var(--field);--panel:var(--sheet);--line:var(--rule);--line-2:var(--rule-2);--track:var(--rule-2);
+  --accent:var(--ink);--accent-soft:var(--sheet-2);--accent-ink:var(--ink);--accent-text:var(--ink);
+  --warn-text:var(--warn-ink);--bad-text:var(--bad-ink);--ok-text:var(--ok-ink);--ai-text:var(--ai-ink);--src-ai:var(--ai);
+  --hatch-bad:repeating-linear-gradient(-45deg,var(--bad) 0 1.5px,transparent 1.5px 5px);
+  --hatch-warn:repeating-linear-gradient(-45deg,var(--warn) 0 1.5px,transparent 1.5px 5px);
+}
+*{box-sizing:border-box}
+html{background:var(--field)}
+body{margin:0;font:400 14px/1.45 var(--font);color:var(--ink);-webkit-font-smoothing:antialiased;font-feature-settings:"tnum" 1,"lnum" 1}
+::selection{background:var(--brass-wash);color:var(--ink)}
+.dark ::selection{background:var(--brass);color:#111}
+:focus-visible{outline:2px solid var(--brass-ink);outline-offset:2px}
+*{scrollbar-width:thin;scrollbar-color:var(--rule-strong) transparent}
+a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--rule-strong);text-underline-offset:3px;cursor:pointer}
+a:hover{text-decoration-color:var(--ink)}
+svg.i{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;vertical-align:-3px}
+
+/* ---- полоса приложения ---- */
+.app{position:sticky;top:0;z-index:50;background:var(--sheet);border-bottom:1px solid var(--rule)}
+.app__bar{max-width:1360px;margin:0 auto;padding:0 28px;height:54px;display:flex;align-items:center;gap:10px}
+.app__name{display:flex;align-items:baseline;gap:10px;text-decoration:none;white-space:nowrap;margin-right:8px}
+.app__name b{font-weight:700;letter-spacing:.08em;color:var(--brass-ink);font-size:15px}
+.app__name span{color:var(--ink);font-weight:500}
+.app__sp{flex:1}
+.tabs{max-width:1360px;margin:0 auto;padding:0 28px;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+.tabs a{display:flex;align-items:center;gap:6px;height:40px;padding:0 10px;color:var(--ink-2);text-decoration:none;white-space:nowrap;border-bottom:2px solid transparent;font-weight:500}
+.tabs a:hover{color:var(--ink);border-bottom-color:var(--rule-strong)}
+.tabs a.is-active{color:var(--ink);border-bottom-color:var(--brass)}
+.tabs .sep{width:1px;background:var(--rule);margin:10px 6px;flex:none}
+.tabs small{font-size:11px;color:var(--muted);border:1px solid var(--rule);padding:0 4px;border-radius:2px;line-height:15px}
+
+/* ---- кнопки ---- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:34px;padding:0 14px;font:500 13.5px/1 var(--font);color:var(--ink);background:var(--sheet);border:1px solid var(--rule-strong);border-radius:3px;cursor:pointer;white-space:nowrap;transition:background-color .15s,border-color .15s,color .15s}
+.btn:hover{background:var(--sheet-2);border-color:var(--ink-2)}
+.btn:active{transform:translateY(1px)}
+.btn:disabled{opacity:.5;cursor:default}
+.btn-sm{height:28px;padding:0 10px;font-size:13px}
+.btn-lg{height:36px}
+.btn-primary{background:var(--brass);border-color:var(--brass);color:#1D1D1B}
+.btn-primary:hover{background:color-mix(in srgb,var(--brass) 86%,var(--ink));border-color:color-mix(in srgb,var(--brass) 86%,var(--ink))}
+.btn-ai{background:var(--brass);border-color:var(--brass);color:#1D1D1B}
+.btn-ai:hover{background:color-mix(in srgb,var(--brass) 86%,var(--ink));border-color:color-mix(in srgb,var(--brass) 86%,var(--ink))}
+.btn-ai::before,.aidot{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--ai);flex:none}
+.btn-ai::before{background:#1D1D1B}
+.btn-quiet{border-color:transparent;background:none}
+.btn-quiet:hover{background:var(--sheet-2);border-color:transparent}
+.btn[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--sheet)}
+#psel{max-width:440px;overflow:hidden;text-overflow:ellipsis;justify-content:flex-start;font-weight:500}
+#psel span{overflow:hidden;text-overflow:ellipsis}
+#psel .pid{color:var(--muted);font-weight:400}
+#who .ini{display:none;font-weight:600}
+.menu-only{display:none}
+@media (max-width:900px){.menu-only{display:block}}
+
+/* ---- лист ---- */
+.page{max-width:1360px;margin:0 auto;padding:26px 28px 0}
+.head{margin-bottom:18px}
+.head h1{font-size:26px;line-height:1.2;font-weight:600;letter-spacing:-.01em;margin:0;text-wrap:balance}
+.pmeta:empty{display:none}
+.pmeta .sub{color:var(--muted);margin:6px 0 16px;font-size:14px}
+.pmeta .who{margin:6px 0}
+.sub{color:var(--muted);margin-bottom:16px}
+.who{font-size:13px;color:var(--muted)}
+.content{padding:0 0 28px}
+h2{font-size:16px;font-weight:600;margin:0 0 14px}
+.card{background:var(--sheet);border:1px solid var(--rule);border-radius:2px;padding:18px 20px;margin-bottom:16px}
+.card > h2:first-child{margin:-2px 0 14px;padding-bottom:10px;border-bottom:1px solid var(--rule);display:flex;align-items:baseline;gap:8px}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g3 .card > div:first-child h2{border:0;padding:0}
+.sumsheet{margin-top:22px;gap:0;background:var(--sheet);border:1px solid var(--rule-strong);margin-bottom:16px}
+.sumsheet .card{border:0;border-radius:0;margin:0;padding:18px 22px 20px}
+.sumsheet > div:first-child > .card + .card{border-top:1px solid var(--rule-strong)}
+.sumsheet .rp-side{border-left:1px solid var(--rule-strong)}
+.sumsheet .rp-side > .card + .card{border-top:1px solid var(--rule)}
+.srcline{margin:0 0 16px;color:var(--ink-2)}
+.srcline .st{margin-left:4px}
+
+/* ---- шкала стадий ---- */
+.k-stages{display:flex;margin:4px 0 2px;max-width:1000px;overflow-x:auto;padding-top:10px;scrollbar-width:none}
+.k-stage{flex:1 0 104px;position:relative;padding:9px 10px 0 0;border-top:2px solid var(--rule);font-size:12.5px;color:var(--muted);min-width:0}
+.k-stage::before{content:"";position:absolute;left:0;top:-6px;width:1px;height:10px;background:var(--rule-strong)}
+.k-stage.is-done{border-top-color:var(--ink-2);color:var(--ink-2)}
+.k-stage.is-done::before{background:var(--ink-2)}
+.k-stage.is-current{border-top:4px solid var(--brass);padding-top:7px;color:var(--ink);font-weight:600}
+.k-stage.is-current::before{background:var(--brass);width:2px;height:12px;top:-10px}
+
+/* ---- вердикт ---- */
+.verdict{margin:18px 0 0;max-width:68ch;font-size:19px;line-height:1.5;color:var(--ink-2);text-wrap:pretty}
+.verdict b{color:var(--ink);font-weight:600}
+.verdict .vb{color:var(--bad-ink)}
+.verdict .vw{color:var(--warn-ink)}
+.vacts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.vacts .btn b{font-weight:700}
+a.btn{text-decoration:none}
+.vacts .btn.is-bad{border-color:color-mix(in srgb,var(--bad) 60%,var(--sheet));color:var(--bad-ink)}
+.vacts .btn.is-bad:hover{background:var(--bad-soft)}
+.banner{background:var(--warn-soft);color:var(--ink);border:1px solid color-mix(in srgb,var(--warn) 55%,var(--sheet));border-radius:2px;padding:11px 14px;margin-bottom:16px;font-size:13.5px}
+.banner.blue{background:var(--sheet-2);border-color:var(--rule-strong)}
+.banner.flash{outline:3px solid var(--warn);outline-offset:2px}
+
+/* ---- денежный поток: размерная схема ---- */
+.flow{--lab:232px}
+.fl-ruler{display:grid;grid-template-columns:var(--lab) 1fr;height:24px}
+.fl-ruler > div{position:relative}
+.fl-ruler span{position:absolute;bottom:0;height:7px;border-left:1px solid var(--rule-strong)}
+.fl-ruler span i{position:absolute;bottom:8px;left:0;transform:translateX(-50%);font-style:normal;font-size:11px;color:var(--muted);white-space:nowrap}
+.fl-ruler span.u i{transform:none;left:4px}
+.fl-grp{display:flex;align-items:baseline;gap:10px;margin:18px 0 6px;font-size:13.5px}
+.fl-grp:first-of-type{margin-top:6px}
+.fl-grp b{font-weight:600}
+.fl-grp span{color:var(--muted)}
+.fl-row{display:grid;grid-template-columns:var(--lab) 1fr;border-top:1px solid var(--rule-2)}
+.fl-l{display:grid;grid-template-columns:1fr auto;column-gap:10px;align-content:center;padding:7px 14px 7px 0;text-decoration:none;color:var(--ink-2);min-height:42px}
+.fl-l b{color:var(--ink);font-weight:600;white-space:nowrap}
+.fl-l small{grid-column:1/-1;font-size:12px;color:var(--muted)}
+a.fl-l:hover span{text-decoration:underline;text-underline-offset:3px}
+.fl-t{position:relative;min-height:42px;background-image:repeating-linear-gradient(90deg,var(--rule-2) 0 1px,transparent 1px var(--step));background-position:0 0}
+.fl-t.has-dim{min-height:58px}
+.seg{position:absolute;top:14px;height:14px}
+.seg.fill{background:var(--ink)}
+.seg.plan{border:1.5px solid var(--ink);background:var(--sheet)}
+.seg.pend{border:1.5px dashed var(--ink-2);border-left:0;background:var(--sheet)}
+.seg.gap-bad{background:var(--hatch-bad),var(--sheet);box-shadow:inset 0 0 0 1px var(--bad)}
+.seg.gap-warn{background:var(--hatch-warn),var(--sheet);box-shadow:inset 0 0 0 1px var(--warn)}
+.dim{position:absolute;top:34px;height:9px;border-left:1px solid currentColor;border-right:1px solid currentColor;font-size:12.5px;font-weight:600;white-space:nowrap}
+.dim::after{content:"";position:absolute;left:0;right:0;top:4px;border-top:1px solid currentColor}
+.dim span{position:absolute;top:-5px;left:calc(100% + 7px)}
+.dim.flip span{left:auto;right:calc(100% + 7px)}
+.dim.muted{color:var(--muted)}.dim.bad{color:var(--bad-ink)}.dim.warn{color:var(--warn-ink)}.dim.ok{color:var(--ok-ink)}
+.fl-node{display:grid;grid-template-columns:var(--lab) 1fr;border-top:1px solid var(--ink);margin-top:2px}
+.cbar{position:relative;height:14px;min-width:160px}.cbar .seg{top:0}
+.fl-legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:14px;padding-top:10px;border-top:1px solid var(--rule-2);font-size:12px;color:var(--muted)}
+.fl-legend i{display:inline-block;width:22px;height:10px;margin-right:6px;vertical-align:-1px}
+.fl-legend .l-fill{background:var(--ink)}.fl-legend .l-plan{border:1.5px solid var(--ink)}.fl-legend .l-pend{border:1.5px dashed var(--ink-2)}
+.fl-legend .l-bad{background:var(--hatch-bad);box-shadow:inset 0 0 0 1px var(--bad)}.fl-legend .l-warn{background:var(--hatch-warn);box-shadow:inset 0 0 0 1px var(--warn)}
+
+/* ---- показатели: ячейки спецификации ---- */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));border-top:1px solid var(--rule);border-left:1px solid var(--rule)}
+.kpi{border-right:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:10px 12px;position:relative}
+.kpi .l{font-size:12.5px;color:var(--muted);display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.kpi .v{font-size:22px;font-weight:600;margin-top:2px;white-space:nowrap;color:var(--ink)}
+.kpi .s{font-size:12px;color:var(--muted)}
+.kpi.bad .v{color:var(--bad-ink)}.kpi.warn .v{color:var(--warn-ink)}
+.src{display:none;margin-top:6px;font-size:11.5px;line-height:1.35;border-top:1px dashed var(--rule);padding-top:5px;color:var(--muted)}
+.trace .src{display:block}
+.fl-row .src{grid-column:1/-1;margin:0 0 6px}
+.st{display:inline-block;font-size:10.5px;font-weight:600;line-height:14px;border:1px solid currentColor;border-radius:2px;padding:0 4px;margin-right:5px;vertical-align:1px}
+.st.sp{color:var(--ink-2)}.st.c1{color:var(--brass-ink)}.st.calc{color:var(--ok-ink)}.st.ai{color:var(--ai-ink)}
+
+/* ---- таблицы ---- */
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{text-align:left;font-weight:500;color:var(--muted);font-size:12.5px;border-bottom:1px solid var(--ink-2);padding:7px 8px}
+td{border-bottom:1px solid var(--rule-2);padding:8px;vertical-align:top}
+td.n,th.n{text-align:right;white-space:nowrap}
+tr.click{cursor:pointer} tr.click:hover td{background:var(--sheet-2)}
+.chip{display:inline-block;font-size:12px;line-height:18px;border:1px solid var(--rule-strong);border-radius:2px;padding:0 6px;color:var(--ink-2);white-space:nowrap}
+.chip.ok{border-color:color-mix(in srgb,var(--ok) 60%,var(--sheet));color:var(--ok-ink)}
+.chip.warn{border-color:color-mix(in srgb,var(--warn) 65%,var(--sheet));color:var(--warn-ink)}
+.chip.bad{border-color:color-mix(in srgb,var(--bad) 60%,var(--sheet));color:var(--bad-ink)}
+.chip.blue{border-color:var(--brass);color:var(--brass-ink)}
+.chip.pstage{border-color:var(--brass);color:var(--brass-ink)}
+
+/* ---- задания и тревоги ---- */
+.alert{display:grid;grid-template-columns:104px minmax(0,1fr);gap:12px;padding:10px 0;border-bottom:1px solid var(--rule-2)}
+.alert:last-child{border-bottom:0}
+.code{font-weight:600;font-size:12px;height:22px;padding:0 8px;border-radius:2px;display:flex;align-items:center;justify-content:center;border:1px solid transparent}
+.code.bad{background:var(--bad-soft);color:var(--bad-ink)}.code.warn{background:var(--warn-soft);color:var(--warn-ink)}.code.ai{border-color:var(--ai);color:var(--ai-ink)}.code.task{border-color:var(--brass);color:var(--brass-ink)}
+.k-caps{font-size:12px;font-weight:600;letter-spacing:.02em;color:var(--muted);margin:14px 0 2px}
+.k-caps:first-child{margin-top:0}
+.alerts .more{display:none}.alerts.open .more{display:grid}.alerts.open .k-caps.more{display:block}
+.alerts-toggle{margin-top:8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.alert .t{font-size:13.5px}
+.alert .t a{text-decoration:none}
+.alert:hover .t a,.alert .t a:focus-visible{text-decoration:underline;text-decoration-color:var(--ink-2)}
+.alert:hover{background:linear-gradient(var(--sheet-2),var(--sheet-2)) no-repeat;background-size:calc(100% + 16px) 100%;background-position:-8px 0}.alert .m{font-size:12.5px;color:var(--muted)}
+
+/* ---- график этапов ---- */
+.gantt{position:relative;font-size:13px}
+.grow{display:grid;grid-template-columns:200px minmax(0,1fr) 48px;gap:10px;align-items:center;padding:5px 0;border-bottom:1px solid var(--rule-2)}
+.grow:first-child{border-bottom-color:var(--ink-2);padding:0}
+.track{position:relative;height:20px}
+.bar{position:absolute;top:4px;height:12px;border:1px solid var(--ink-2);background:var(--sheet)}
+.bar .f{height:100%;background:var(--ink)}
+.bar.over{background:var(--hatch-bad),var(--sheet);border-color:var(--bad);border-left:0}
+.bar.risk{background:var(--hatch-warn),var(--sheet);border-color:var(--warn)}
+.gaxis{position:relative;height:20px;color:var(--muted);font-size:11px}
+.gaxis span{position:absolute;bottom:0;padding-left:4px;border-left:1px solid var(--rule-strong);line-height:14px;white-space:nowrap}
+.today{position:absolute;top:-6px;bottom:-6px;width:2px;background:var(--brass)}
+.right-n{text-align:right;color:var(--ink-2)}
+.legend{display:flex;gap:6px 16px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:10px 0 4px}
+.legend i{display:inline-block;width:18px;height:10px;margin-right:5px;vertical-align:-1px}
+
+/* ---- канбаны ---- */
+.kan-title{margin:24px 0 10px}
+.kan-src{margin-bottom:8px}
+.k-kanban{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(220px,1fr);overflow-x:auto;margin-bottom:16px;border-top:1px solid var(--rule-strong)}
+.k-kanban__col{padding:0 10px 14px;border-left:1px solid var(--rule-strong)}
+.k-kanban__col:first-child{border-left:0}
+.k-kanban__head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:12px 2px 9px;border-bottom:2px solid var(--ink);font-weight:600;font-size:13.5px}
+.k-kanban__head small{font-weight:500;color:var(--muted)}
+.k-kanban__sum{font-size:12.5px;color:var(--muted);padding:6px 2px 0}
+.k-card{display:block;background:var(--sheet);border:1px solid var(--rule);border-radius:2px;padding:10px 12px;margin-top:8px;font-size:13px;color:var(--ink-2);cursor:pointer;transition:border-color .15s}
+.k-card:hover{border-color:var(--ink-2)}
+.k-card__title{font-size:13.5px;font-weight:600;color:var(--ink);margin-bottom:4px}
+.k-tag{display:inline-block;margin-top:8px;font-size:11.5px;line-height:17px;padding:0 6px;border-radius:2px;border:1px solid var(--rule-strong);color:var(--ink-2)}
+.k-tag.is-bad{background:var(--bad-soft);border-color:transparent;color:var(--bad-ink)}
+.k-tag.is-warn{background:var(--warn-soft);border-color:transparent;color:var(--warn-ink)}
+.k-kanban__empty{text-align:center;color:var(--muted);font-size:13px;padding:14px 0}
+
+/* ---- меню ---- */
+.k-menu{list-style:none;margin:0;padding:6px 0;background:var(--sheet);border:1px solid var(--rule-strong);border-radius:3px;box-shadow:var(--shadow);min-width:240px;max-width:calc(100vw - 16px)}
+.k-menu li > a,.k-menu li > button{display:block;width:100%;text-align:left;padding:8px 14px;font:inherit;color:var(--ink);background:none;border:0;text-decoration:none;cursor:pointer}
+.k-menu li > a:hover,.k-menu li > button:hover{background:var(--sheet-2)}
+.k-menu [aria-current]{font-weight:600;color:var(--brass-ink)}
+.k-menu__sep{border-top:1px solid var(--rule);margin:6px 0;height:0}
+
+/* ---- выдвижная карточка ---- */
+.k-slider-overlay{position:fixed;inset:0;z-index:80;background:var(--scrim);display:none}
+.k-slider-overlay.is-open{display:block}
+.k-slider{position:absolute;top:0;right:0;bottom:0;width:min(880px,100%);background:var(--sheet);border-left:1px solid var(--rule-strong);box-shadow:var(--shadow);overflow:auto;animation:slin .22s cubic-bezier(.16,1,.3,1)}
+@keyframes slin{from{transform:translateX(40px);opacity:.4}}
+.k-block{padding:26px 32px 40px}
+.xbtn{position:absolute;top:14px;right:16px;width:36px;height:36px;display:flex;align-items:center;justify-content:center;border:1px solid transparent;border-radius:3px;background:none;color:var(--muted);cursor:pointer}
+.xbtn:hover{border-color:var(--rule-strong);color:var(--ink)}
+.xbtn svg.i{width:18px;height:18px}
+#mBody > h2:first-child{font-size:24px;line-height:1.2;margin-right:44px}
+.ap{display:flex;gap:8px;align-items:center;font-size:13px;padding:4px 0}
+.dot{width:9px;height:9px;border-radius:50%;flex:none;border:1.5px solid var(--rule-strong)}
+.dot.ok{background:var(--ok);border-color:var(--ok)}.dot.wait{background:var(--warn);border-color:var(--warn)}.dot.no{background:var(--bad);border-color:var(--bad)}
+.cm{border:1px solid var(--rule);padding:6px 10px;margin:6px 0;font-size:13.5px;border-radius:2px}
+.cm.tense{border-color:var(--ai)}
+.cm.tense small::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--ai);margin-right:6px}
+.cm small{color:var(--muted);display:block}
+.bars{display:flex;height:10px;overflow:hidden;background:var(--rule-2);min-width:120px}
+.bars i{display:block;height:100%}
+.pbar{height:4px;background:var(--rule-2);overflow:hidden;margin-top:8px}
+.pbar i{display:block;height:100%;background:var(--ink)}
+
+/* ---- ИИ-помощник ---- */
+.bot{position:fixed;right:0;top:0;bottom:0;width:420px;max-width:100%;background:var(--sheet);border-left:1px solid var(--rule-strong);box-shadow:var(--shadow);transform:translateX(105%);transition:transform .22s cubic-bezier(.16,1,.3,1);z-index:90;display:flex;flex-direction:column}
+.bot.open{transform:none}
+.bot header{padding:14px 16px 12px 18px;border-bottom:1px solid var(--rule);display:flex;justify-content:space-between;align-items:center;gap:8px}
+.bot header b{font-size:16px;display:flex;align-items:center;gap:8px}
+.bot header b::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--ai)}
+.bot .xbtn{position:static}
+.bot .log{flex:1;overflow:auto;padding:16px;background:var(--sheet-2)}
+.msg{margin:0 0 12px;padding:10px 14px;border-radius:3px;font-size:13.5px;max-width:92%}
+.msg.u{background:var(--ink);color:var(--sheet);margin-left:auto}
+.msg.b{background:var(--sheet);border:1px solid var(--rule)}
+.msg.b ul{margin:6px 0;padding-left:18px}
+.msg .why{margin-top:6px;font-size:11.5px;color:var(--muted)}
+.bot .chips{padding:10px 16px;display:flex;flex-wrap:wrap;gap:6px;border-top:1px solid var(--rule)}
+.bot .chips button{font:inherit;font-size:12.5px;border:1px solid var(--rule-strong);background:none;color:var(--ink);border-radius:3px;padding:4px 10px;cursor:pointer}
+.bot .chips button:hover{background:var(--sheet-2);border-color:var(--ink-2)}
+.bot form{display:flex;gap:6px;padding:4px 16px 16px}
+.bot input{flex:1;font:inherit;color:var(--ink);background:var(--sheet);min-height:36px;padding:6px 12px;border:1px solid var(--rule-strong);border-radius:3px}
+.bot input::placeholder{color:var(--muted)}
+
+/* ---- штамп листа ---- */
+.foot{display:grid;grid-template-columns:auto 1fr auto;border:1px solid var(--rule-strong);background:var(--sheet);font-size:12px;color:var(--muted);margin:8px 0 28px}
+.foot > div{padding:7px 12px;border-left:1px solid var(--rule)}
+.foot > div:first-child{border-left:0}
+.foot b{display:block;color:var(--ink);font-weight:600;font-size:12.5px}
+
+@media (max-width:1100px){.flow{--lab:200px}}
+@media (max-width:900px){
+  .app__bar,.tabs,.page{padding-left:16px;padding-right:16px}
+  .app__name span{display:none}
+  #psel{max-width:none;flex:1}
+  #trT{display:none}
+  .g2,.g3{grid-template-columns:minmax(0,1fr)}
+  .grow{grid-template-columns:120px minmax(0,1fr) 40px}
+  .card{overflow-x:auto}
+  .sumsheet .rp-side{border-left:0;border-top:1px solid var(--rule-strong)}
+  .verdict{font-size:17px}
+  .foot{grid-template-columns:1fr}
+  .foot > div{border-left:0;border-top:1px solid var(--rule)}
+  .foot > div:first-child{border-top:0}
+}
+@media (max-width:640px){
+  .app__bar{gap:6px;flex-wrap:wrap;height:auto;padding-top:8px;padding-bottom:4px}
+  .app__sp{display:none}
+  #psel{order:5;flex:1 1 100%;padding:0 6px}
+  #botTop{margin-left:auto}
+  #botTop{padding:0 10px}
+  #who .nm{display:none}
+  #who .ini{display:inline}
+  .k-stages{flex-wrap:wrap;row-gap:16px;overflow:visible}
+  .k-stage{flex:0 0 33.33%}
+  .grow{grid-template-columns:minmax(0,1fr) 40px;row-gap:4px}
+  .grow > div:first-child{grid-column:1/-1}
+  .grow:first-child > div:first-child{display:none}
+  .sumsheet .card{padding:16px}
+  .flow{--lab:1fr}
+  .fl-ruler,.fl-row,.fl-node{grid-template-columns:minmax(0,1fr)}
+  .fl-ruler > div:first-child{display:none}
+  .fl-l{padding-right:0;min-height:0;padding-bottom:0}
+  .k-block{padding:22px 18px 32px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="app">
+  <div class="app__bar">
+    <a class="app__name" href="#projects"><b>ЭСТ</b><span>Рабочее место РП</span></a>
+    <button class="btn btn-quiet" id="psel" type="button" aria-haspopup="menu"></button>
+    <span class="app__sp"></span>
+    <button class="btn" id="trT" type="button" aria-pressed="false" title="Показать под каждым показателем, откуда берутся данные">Источники данных</button>
+    <button class="btn btn-ai" id="botTop" type="button">ИИ-помощник</button>
+    <button class="btn btn-quiet" id="who" type="button" aria-haspopup="menu"></button>
+  </div>
+  <nav class="tabs" id="nav" aria-label="Разделы рабочего места"></nav>
+</header>
+<main class="page">
+  <div class="head"><h1 id="ptitle"></h1><div class="pmeta" id="pmeta"></div></div>
+  <div class="content" id="view"></div>
+  <footer class="foot"><div><b>Рабочее место РП</b>прототип, вариант Б</div><div><b>Данные синтетические</b>проекты, компании и люди вымышлены</div><div><b>17.11.2026</b>дата демо-мира</div></footer>
+</main>
+
+<ul class="k-menu" id="projMenu" hidden style="position:absolute;z-index:60"></ul>
+<ul class="k-menu" id="userMenu" hidden style="position:absolute;z-index:60"><li class="menu-only"><button type="button" id="trM">Показать источники данных</button></li><li><button type="button" id="themeT">Тёмная тема</button></li></ul>
+
+<aside class="bot" id="bot" aria-label="ИИ-помощник" inert>
+  <header><div><b>ИИ-помощник</b><div class="who" id="botCtx"></div></div><div style="display:flex;gap:4px;align-items:center"><button class="btn btn-sm btn-quiet" id="botNew" type="button">Новый диалог</button><button class="xbtn" id="botX" type="button" aria-label="Закрыть"><svg class="i" viewBox="0 0 16 16"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg></button></div></header>
+  <div class="log" id="log" aria-live="polite"></div>
+  <div class="chips" id="chips"></div>
+  <form id="botF"><input id="botQ" placeholder="Спросите о проекте, договоре, подрядчике…" autocomplete="off" aria-label="Вопрос ИИ-помощнику"><button class="btn btn-ai" aria-label="Отправить">Спросить</button></form>
+</aside>
+
+<div class="k-slider-overlay" id="modal">
+  <div class="k-slider" role="dialog" aria-modal="true" aria-label="Карточка">
+    <button class="xbtn" id="mX" type="button" aria-label="Закрыть"><svg class="i" viewBox="0 0 16 16"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg></button>
+    <div class="k-block" id="mBody"></div>
+  </div>
+</div>
+
+<script>
+/* ===================== ДЕМО-МИР (синтетика) ===================== */
+const TODAY = '2026-11-17';
+const ME = 'rp';
+const PEOPLE = {
+  rp:  {n:'Алексей Рыжов',   r:'Руководитель проекта'},
+  adm: {n:'Ольга Мартынова', r:'Администратор проекта'},
+  law: {n:'Марина Ковалёва', r:'Юрист, СДО'},
+  peo: {n:'Олег Седов',      r:'ПЭО'},
+  fin: {n:'Наталья Белова',  r:'Финансовый директор'},
+  fes: {n:'Ирина Лосева',    r:'ФЭС'},
+  pto: {n:'Денис Гаврилов',  r:'Инженер ПТО'}
+};
+
+const PROJECT_STAGES = ['Заключение договора','Подготовка','Реализация','Сдача','Гарантия','Завершён'];
+const STAGE_SEQ=['var(--ui-color-accent-main-primary)','var(--ui-color-accent-main-warning)','var(--ui-color-accent-extra-aqua)','var(--ui-color-accent-main-primary-alt)','var(--ui-color-accent-main-success)','var(--ui-color-accent-main-alert)'];
+const seqColors=list=>Object.fromEntries(list.map((s,i)=>[s,STAGE_SEQ[i%STAGE_SEQ.length]]));
+/* В Air текст на цветных стадиях всегда тёмный (так и на скриншотах портала):
+   белый на синем даёт 3,6:1. Светлый текст оставлен выключенным. */
+const lightText=()=>false;
+const PROJECT_STAGE_COLORS = {'Заключение договора':'var(--ui-color-accent-main-primary-alt)','Подготовка':'var(--ui-color-accent-extra-aqua)','Реализация':'var(--ui-color-accent-main-primary)','Сдача':'var(--ui-color-accent-main-warning)','Гарантия':'var(--ui-color-accent-extra-grass)','Завершён':'var(--ui-color-accent-main-success)'};
+const DOC_STAGES = ['Подготовка','Согласование','Подписание','Оригиналы','Готов'];
+const DOC_STAGE_COLORS = seqColors(['Подготовка','Согласование','Подписание','Оригиналы','Готов']);
+const PAY_STAGES = ['Новая','Согласование руководителем','Согласование ФЭС','Передана в 1С','Оплачена','Отклонена'];
+const PAY_STAGE_COLORS = seqColors(PAY_STAGES);
+const KC_STAGES = ['Оформление','Действует','Закрыт'];
+
+const PROJECTS = [
+ {id:'P-014', name:'Офис продаж ЖК «Северный квартал»', type:'Строительный', client:'ООО «СК Девелопмент»',
+  object:{id:'ОБ-031', name:'Офис продаж, ул. Береговая, 12', stage:'В работе', passport:100},
+  stage:'Реализация', start:'2026-08-03', end:'2026-12-18', budget:41200000,
+  sched:[
+   {n:'Демонтаж',              ps:'2026-08-04', pe:'2026-08-21', fe:'2026-08-21', pct:100},
+   {n:'Инженерные системы',    ps:'2026-08-24', pe:'2026-10-30', fe:'2026-11-06', pct:100},
+   {n:'Чистовая отделка',      ps:'2026-10-26', pe:'2026-12-04', pct:55},
+   {n:'Витражи',               ps:'2026-11-24', pe:'2026-12-04', pct:0, dep:'ДП-312'},
+   {n:'Слаботочные системы',   ps:'2026-11-30', pe:'2026-12-11', pct:0, dep:'ДП-316'},
+   {n:'Мебель и комплектация', ps:'2026-12-01', pe:'2026-12-11', pct:0},
+   {n:'Сдача объекта',         ps:'2026-12-14', pe:'2026-12-18', pct:0}],
+  cost:[
+   {a:'Демонтаж',plan:900000},{a:'Общестрой и отделка',plan:12800000},{a:'ОВиК',plan:7000000},
+   {a:'Электроснабжение',plan:5600000},{a:'Витражи',plan:4100000},{a:'Слаботочные системы',plan:2100000},
+   {a:'Мебель',plan:4400000},{a:'Материалы ЭСТ',plan:2800000},{a:'Накладные и прочее',plan:1500000}],
+  vol:[
+   {pos:'Перегородка тип 2', u:'м²', q:640, works:['Каркас металлический','Уплотнительная лента','ГКЛ в 2 слоя'], k:'ДП-309', rep:410, acc:380, cl:300},
+   {pos:'Потолок подвесной',  u:'м²', q:820, works:['Подвесная система','Плита потолочная'], k:'ДП-309', rep:820, acc:820, cl:600},
+   {pos:'Кабельная линия освещения', u:'м', q:2400, works:['Прокладка кабеля','Гофротруба','Распределительные коробки'], k:'ДП-305', rep:1900, acc:1400, cl:1400},
+   {pos:'Воздуховоды приточной системы', u:'м²', q:360, works:['Монтаж воздуховодов','Теплоизоляция'], k:'ДП-301', rep:360, acc:360, cl:330}]
+ },
+ {id:'P-017', name:'Бутик «Линия», ТЦ «Меридиан»', type:'Строительный', client:'АО «Линия Ритейл»',
+  object:{id:'ОБ-036', name:'Бутик, ТЦ «Меридиан», 2 этаж', stage:'Исходные данные собраны', passport:60},
+  stage:'Заключение договора', start:'2026-12-01', end:'2027-02-26', budget:11300000,
+  sched:[{n:'Демонтаж и подготовка', ps:'2026-12-01', pe:'2026-12-12', pct:0},{n:'Отделка и инженерия', ps:'2026-12-14', pe:'2027-02-12', pct:0},{n:'Сдача объекта', ps:'2027-02-15', pe:'2027-02-26', pct:0}],
+  cost:[{a:'Общестрой и отделка',plan:6200000},{a:'Инженерные системы',plan:3100000},{a:'Накладные и прочее',plan:2000000}],
+  vol:[]
+ },
+ {id:'P-009', name:'Вилла «Озёрная»', type:'Строительный', client:'ООО «Озёрная Резиденция»',
+  object:{id:'ОБ-022', name:'Вилла, пос. Озёрный, уч. 7', stage:'Без активных работ', passport:100},
+  stage:'Гарантия', start:'2025-04-21', end:'2025-12-10', budget:30100000,
+  sched:[{n:'Строительство', ps:'2025-04-21', pe:'2025-11-28', fe:'2025-12-05', pct:100},{n:'Сдача объекта', ps:'2025-12-01', pe:'2025-12-10', fe:'2025-12-10', pct:100}],
+  cost:[{a:'Кровля',plan:4300000},{a:'Общестрой и отделка',plan:18200000},{a:'Инженерные системы',plan:7600000}],
+  vol:[]
+ }
+];
+
+/* Договоры с клиентом */
+const CC = [
+ {id:'К-2026/118', p:'P-014', sum:52800000, stage:'Действует', signed:'2026-07-28',
+  ds:[{n:'ДС-1 (доп. работы: брендирование)', sum:2350000, stage:'Оформление', doc:'ОД-1210'}],
+  inc:[{d:'2026-08-05', sum:15840000, w:'Аванс 30%'},{d:'2026-10-20', sum:9000000, w:'Промежуточный платёж'}],
+  acts:[{n:'КС-2/КС-3 №1', d:'2026-09-30', sum:8100000},{n:'КС-2/КС-3 №2', d:'2026-10-30', sum:10300000}]},
+ {id:'К-2026/131', p:'P-017', sum:14600000, stage:'Оформление', ds:[], inc:[], acts:[]},
+ {id:'К-2025/087', p:'P-009', sum:38900000, stage:'Закрыт', signed:'2025-04-14', ds:[],
+  inc:[{d:'2025-04-20', sum:11670000, w:'Аванс 30%'},{d:'2025-12-22', sum:25285000, w:'Окончательный расчёт'}],
+  acts:[{n:'КС-2/КС-3 итоговый', d:'2025-12-10', sum:38900000}], retention:1945000, retentionDue:'2027-07-15'}
+];
+
+/* Договоры с контрагентами */
+const KC = [
+ {id:'ДП-298', p:'P-014', c:'ООО «Демонтаж-Сервис»', kind:'Субподряд', subj:'Демонтаж', art:'Демонтаж', sum:860000, stage:'Закрыт', ds:[],
+  acts:[{n:'КС-2 №1', d:'2026-08-21', sum:860000, st:'Принят'}]},
+ {id:'ДП-301', p:'P-014', c:'ООО «ТеплоМонтаж»', kind:'Субподряд', subj:'Отопление, вентиляция, кондиционирование', art:'ОВиК', sum:6850000, stage:'Действует',
+  ds:[{n:'ДС-1 (доп. фанкойлы)', sum:420000, stage:'Действует', doc:'ОД-1198'}],
+  acts:[{n:'КС-2 №1', d:'2026-09-25', sum:2100000, st:'Принят'},{n:'КС-2 №2', d:'2026-10-28', sum:1650000, st:'Принят'}],
+  est:[{n:'Воздуховоды приточные',u:'м²',q:360,pr:7500},{n:'Вентустановка, монтаж',u:'шт',q:2,pr:650000},{n:'Кондиционеры VRF, монтаж',u:'шт',q:24,pr:68750},{n:'Отопление',u:'компл',q:1,pr:1200000},{n:'Фанкойлы (ДС-1)',u:'шт',q:6,pr:70000,ds:'ДС-1'}]},
+ {id:'ДП-305', p:'P-014', c:'ООО «ЭлектроСтрой М»', kind:'Субподряд', subj:'Электромонтажные работы', art:'Электроснабжение', sum:5400000, stage:'Действует',
+  ds:[{n:'ДС-1 (доп. кабельные линии)', sum:610000, stage:'Оформление', doc:'ОД-1201'}],
+  acts:[{n:'КС-2 №1', d:'2026-10-15', sum:1900000, st:'Принят'},{n:'КС-2 №2', d:'2026-11-16', sum:1300000, st:'На приёмке ПТО'}],
+  est:[{n:'Кабельные линии освещения',u:'м',q:2400,pr:950},{n:'Кабельные линии силовые',u:'м',q:1400,pr:860},{n:'Щиты распределительные',u:'шт',q:6,pr:185000},{n:'Светильники, монтаж',u:'шт',q:310,pr:2600},{n:'Доп. кабельные линии (ДС-1)',u:'м',q:610,pr:1000,ds:'ДС-1'}]},
+ {id:'ДП-309', p:'P-014', c:'ООО «Отделка Профи»', kind:'Субподряд', subj:'Общестроительные и отделочные работы', art:'Общестрой и отделка', sum:12300000, stage:'Действует', ds:[],
+  acts:[{n:'КС-2 №1', d:'2026-09-30', sum:3900000, st:'Принят'},{n:'КС-2 №2', d:'2026-10-30', sum:2700000, st:'Принят'}]},
+ {id:'ДП-312', p:'P-014', c:'ООО «Стекло-Профи»', kind:'Субподряд', subj:'Витражи и стеклянные перегородки', art:'Витражи', sum:3950000, stage:'Оформление', ds:[], acts:[]},
+ {id:'ДП-315', p:'P-014', c:'ООО «МебельПроект»', kind:'Поставка', subj:'Поставка мебели', art:'Мебель', sum:4200000, stage:'Действует', ds:[], acts:[]},
+ {id:'ДП-316', p:'P-014', c:'ООО «СлабТокМонтаж»', kind:'Субподряд', subj:'Слаботочные системы', art:'Слаботочные системы', sum:2050000, stage:'Оформление', ds:[], acts:[]},
+ {id:'ДП-2025/207', p:'P-009', c:'ООО «КровляМастер»', kind:'Субподряд', subj:'Кровельные работы', art:'Кровля', sum:4100000, stage:'Закрыт', ds:[],
+  acts:[{n:'КС-2 итоговый', d:'2025-11-20', sum:4100000, st:'Принят'}]},
+ {id:'ДП-2025/198', p:'P-009', c:'ООО «ГлавСтройМонтаж»', kind:'Субподряд', subj:'Общестроительные и отделочные работы', art:'Общестрой и отделка', sum:17900000, stage:'Закрыт',
+  ds:[{n:'ДС-1 (отделка террасы)', sum:250000, stage:'Действует', doc:'ОД-1131'}],
+  acts:[{n:'КС-2 №1', d:'2025-07-31', sum:7200000, st:'Принят'},{n:'КС-2 итоговый', d:'2025-11-28', sum:10950000, st:'Принят'}]},
+ {id:'ДП-2025/203', p:'P-009', c:'ООО «ИнжСистемы»', kind:'Субподряд', subj:'Инженерные системы', art:'Инженерные системы', sum:7450000, stage:'Закрыт', ds:[],
+  acts:[{n:'КС-2 итоговый', d:'2025-11-25', sum:7450000, st:'Принят'}]},
+ {id:'ДП-320', p:'P-017', c:'ООО «Отделка Профи»', kind:'Субподряд', subj:'Общестроительные и отделочные работы', art:'Общестрой и отделка', sum:5900000, stage:'Оформление', ds:[], acts:[]},
+ {id:'ДП-321', p:'P-017', c:'ООО «ИнжКомфорт»', kind:'Субподряд', subj:'Инженерные системы', art:'Инженерные системы', sum:2980000, stage:'Оформление', ds:[], acts:[]}
+];
+
+/* Заявки на оплату (СП); c1 - статус, вернувшийся из 1С */
+const PAY = [
+ {id:'ЗО-0380', k:'ДП-298', sum:860000,  w:'Оплата по акту №1', stage:'Оплачена', c1:'Оплачено 02.09.2026', cr:'2026-08-24'},
+ {id:'ЗО-0388', k:'ДП-301', sum:2055000, w:'Аванс 30%',          stage:'Оплачена', c1:'Оплачено 20.08.2026', cr:'2026-08-12'},
+ {id:'ЗО-0391', k:'ДП-309', sum:3690000, w:'Аванс 30%',          stage:'Оплачена', c1:'Оплачено 24.08.2026', cr:'2026-08-14'},
+ {id:'ЗО-0395', k:'ДП-305', sum:1620000, w:'Аванс 30%',          stage:'Оплачена', c1:'Оплачено 27.08.2026', cr:'2026-08-19'},
+ {id:'ЗО-0421', k:'ДП-301', sum:1470000, w:'Оплата по акту №1',  stage:'Оплачена', c1:'Оплачено 09.10.2026', cr:'2026-09-29'},
+ {id:'ЗО-0428', k:'ДП-309', sum:2410000, w:'Оплата по акту №1',  stage:'Оплачена', c1:'Оплачено 16.10.2026', cr:'2026-10-05'},
+ {id:'ЗО-0431', k:'ДП-315', sum:2100000, w:'Предоплата 50%',     stage:'Оплачена', c1:'Оплачено 30.10.2026', cr:'2026-10-21'},
+ {id:'ЗО-0449', k:'ДП-301', sum:225000,  w:'Оплата по акту №2',  stage:'Отклонена', c1:'-', cr:'2026-11-10', closed:'2026-11-13', reason:''},
+ {id:'ЗО-0457', k:'ДП-305', sum:280000,  w:'Оплата по акту №1 (остаток)', stage:'Согласование руководителем', c1:'-', cr:'2026-11-16', task:{w:'fin', from:'2026-11-16', t:'09:40'}},
+ {id:'ЗО-0462', k:'ДП-309', sum:500000,  w:'Оплата по акту №2 (остаток)', stage:'Передана в 1С', c1:'В реестре платежей на 19.11.2026', cr:'2026-11-12'},
+ {id:'ЗО-0201', k:'ДП-2025/207', sum:4100000, w:'Оплата по итоговому акту', stage:'Оплачена', c1:'Оплачено 01.12.2025', cr:'2025-11-21'},
+ {id:'ЗО-0188', k:'ДП-2025/198', sum:5370000, w:'Аванс 30%', stage:'Оплачена', c1:'Оплачено 12.05.2025', cr:'2025-05-05'},
+ {id:'ЗО-0192', k:'ДП-2025/203', sum:2235000, w:'Аванс 30%', stage:'Оплачена', c1:'Оплачено 19.05.2025', cr:'2025-05-12'},
+ {id:'ЗО-0236', k:'ДП-2025/198', sum:12780000, w:'Оплата по актам (окончательно)', stage:'Оплачена', c1:'Оплачено 10.12.2025', cr:'2025-12-01'},
+ {id:'ЗО-0241', k:'ДП-2025/203', sum:5215000, w:'Оплата по итоговому акту', stage:'Оплачена', c1:'Оплачено 12.12.2025', cr:'2025-12-03'}
+];
+
+/* Оформление документов (СП): путь юрдокумента, согласования - задания БП */
+const DOCS = [
+ {id:'ОД-1190', p:'P-014', k:'ДП-298', type:'КС-2/КС-3', title:'КС-2/КС-3 №1 к ДП-298', stage:'Оригиналы', since:'2026-10-28',
+  ap:[{w:'pto',st:'ok',d:'2026-08-24'},{w:'rp',st:'ok',d:'2026-08-25'}]},
+ {id:'ОД-1198', p:'P-014', k:'ДП-301', type:'ДС', title:'ДС-1 к ДП-301 (доп. фанкойлы)', stage:'Готов', since:'2026-10-02',
+  ap:[{w:'rp',st:'ok',d:'2026-09-22'},{w:'peo',st:'ok',d:'2026-09-23'},{w:'law',st:'ok',d:'2026-09-24'}]},
+ {id:'ОД-1201', p:'P-014', k:'ДП-305', type:'ДС', title:'ДС-1 к ДП-305 (доп. кабельные линии)', stage:'Согласование', since:'2026-11-11',
+  ap:[{w:'rp',st:'ok',d:'2026-11-11'},{w:'peo',st:'ok',d:'2026-11-11'},{w:'law',st:'wait',from:'2026-11-11'}],
+  cm:[{w:'law',d:'12.11 10:14',t:'В ДС нет ссылки на смету. На что опираемся по объёмам?'},
+      {w:'rp', d:'12.11 16:40',t:'Смета в приложении, прикладываю ещё раз. Работы уже идут, подрядчик ждёт.'},
+      {w:'law',d:'13.11 11:02',t:'Без подписанной сметы не визирую. Работы до ДС - ваш риск.',tense:true},
+      {w:'rp', d:'13.11 11:30',t:'Тогда кто будет объяснять заказчику срыв сроков?',tense:true}]},
+ {id:'ОД-1207', p:'P-014', k:'ДП-312', type:'Договор', title:'Договор ДП-312 (витражи)', stage:'Подписание', since:'2026-11-09', cp:true,
+  ap:[{w:'rp',st:'ok',d:'2026-11-05'},{w:'peo',st:'ok',d:'2026-11-06'},{w:'law',st:'ok',d:'2026-11-06'}]},
+ {id:'ОД-1210', p:'P-014', kc:'К-2026/118', type:'ДС', title:'ДС-1 к договору с клиентом К-2026/118', stage:'Подписание', since:'2026-11-13', cp:true,
+  ap:[{w:'rp',st:'ok',d:'2026-11-11'},{w:'peo',st:'ok',d:'2026-11-12'},{w:'law',st:'ok',d:'2026-11-12'}]},
+ {id:'ОД-1212', p:'P-014', k:'ДП-305', type:'КС-2', title:'КС-2 №2 к ДП-305', stage:'Согласование', since:'2026-11-16',
+  ap:[{w:'pto',st:'wait',from:'2026-11-16'},{w:'rp',st:'next'}]},
+ {id:'ОД-1213', p:'P-014', k:'ДП-316', type:'Договор', title:'Договор ДП-316 (слаботочные системы)', stage:'Согласование', since:'2026-11-17',
+  ap:[{w:'peo',st:'ok',d:'2026-11-17'},{w:'rp',st:'wait',from:'2026-11-17'},{w:'law',st:'next'}]},
+ {id:'ОД-1215', p:'P-017', kc:'К-2026/131', type:'Договор', title:'Договор с клиентом К-2026/131', stage:'Согласование', since:'2026-11-12',
+  ap:[{w:'law',st:'ok',d:'2026-11-13'},{w:'peo',st:'ok',d:'2026-11-13'},{w:'rp',st:'wait',from:'2026-11-16'}]},
+ {id:'ОД-1218', p:'P-017', k:'ДП-320', type:'Договор', title:'Договор ДП-320 (отделка)', stage:'Подготовка', since:'2026-11-16', ap:[]},
+ {id:'ОД-1219', p:'P-017', k:'ДП-321', type:'Договор', title:'Договор ДП-321 (инженерные системы)', stage:'Согласование', since:'2026-11-12',
+  ap:[{w:'rp',st:'ok',d:'2026-11-12'},{w:'peo',st:'ok',d:'2026-11-12'},{w:'law',st:'wait',from:'2026-11-12'}]},
+ {id:'ОД-1120', p:'P-009', k:'ДП-2025/198', type:'Договор', title:'Договор ДП-2025/198 (общестрой и отделка)', stage:'Готов', since:'2025-04-30',
+  ap:[{w:'rp',st:'ok',d:'2025-04-24'},{w:'peo',st:'ok',d:'2025-04-25'},{w:'law',st:'ok',d:'2025-04-28'}]},
+ {id:'ОД-1131', p:'P-009', k:'ДП-2025/198', type:'ДС', title:'ДС-1 к ДП-2025/198 (отделка террасы)', stage:'Готов', since:'2025-08-15',
+  ap:[{w:'rp',st:'ok',d:'2025-08-07'},{w:'peo',st:'ok',d:'2025-08-08'},{w:'law',st:'ok',d:'2025-08-11'}]},
+ {id:'ОД-1150', p:'P-009', kc:'К-2025/087', type:'КС-2/КС-3', title:'Итоговые КС-2/КС-3 клиенту по К-2025/087', stage:'Готов', since:'2025-12-18',
+  ap:[{w:'pto',st:'ok',d:'2025-12-08'},{w:'rp',st:'ok',d:'2025-12-09'}]},
+ {id:'ОД-1172', p:'P-009', k:'ДП-2025/207', type:'Гарантийное письмо', title:'Гарантийный случай: протечка кровли, письмо подрядчику', stage:'Подписание', since:'2026-11-03', cp:true,
+  ap:[{w:'rp',st:'ok',d:'2026-11-02'},{w:'law',st:'ok',d:'2026-11-03'}]}
+];
+
+/* Нормативы для симптомов (черновые, уточнить с ЭСТ) */
+const NORM = {approve:2, counterparty:5, originals:10, depWindow:14};
+
+/* ===================== РАСЧЁТЫ ===================== */
+const D = s => new Date(s+'T00:00:00');
+function bdays(a,b=TODAY){let d=D(a),e=D(b),n=0;while(d<e){d.setDate(d.getDate()+1);const w=d.getDay();if(w>0&&w<6)n++;}return n;}
+function cdays(a,b=TODAY){return Math.round((D(b)-D(a))/864e5);}
+const fd = s => s ? s.slice(8,10)+'.'+s.slice(5,7)+'.'+s.slice(0,4) : '-';
+const sum = (arr,f=x=>x.sum) => arr.reduce((a,x)=>a+f(x),0);
+function money(v){
+  const a=Math.abs(v), s=v<0?'−':'';
+  if(a>=1e6) return s+(a/1e6).toLocaleString('ru-RU',{maximumFractionDigits:2})+' млн ₽';
+  if(a>=1e3) return s+Math.round(a/1e3).toLocaleString('ru-RU')+' тыс. ₽';
+  return s+a.toLocaleString('ru-RU')+' ₽';
+}
+const rub = v => v.toLocaleString('ru-RU')+' ₽';
+/* Плитки: суммы в млн всегда с двумя знаками, чтобы столбцы читались ровно */
+const m2 = v => Math.abs(v)>=1e6 ? (v<0?'−':'')+(Math.abs(v)/1e6).toLocaleString('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2})+' млн ₽' : money(v);
+const pl = (n,a,b,c) => {const m=n%10,h=n%100; return m===1&&h!==11?a:m>=2&&m<=4&&(h<12||h>14)?b:c;};
+const lc1 = t => /^[А-ЯЁA-Z][а-яёa-z]/.test(t) ? t.charAt(0).toLowerCase()+t.slice(1) : t;
+const esc = s => String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const P = id => PROJECTS.find(p=>p.id===id);
+const K = id => KC.find(k=>k.id===id);
+const who = w => PEOPLE[w] ? PEOPLE[w].n : w;
+const role = w => PEOPLE[w] ? PEOPLE[w].r : '';
+
+function kcCalc(k){
+  const dsOn  = sum((k.ds||[]).filter(d=>d.stage==='Действует'));
+  const dsPend= sum((k.ds||[]).filter(d=>d.stage!=='Действует'));
+  const total = k.sum + dsOn;
+  const done  = sum((k.acts||[]).filter(a=>a.st==='Принят'));
+  const onAcc = sum((k.acts||[]).filter(a=>a.st!=='Принят'));
+  const pays  = PAY.filter(x=>x.k===k.id);
+  const paid  = sum(pays.filter(x=>x.stage==='Оплачена'));
+  const inPay = sum(pays.filter(x=>!['Оплачена','Отклонена'].includes(x.stage)));
+  return {dsOn,dsPend,total,done,onAcc,paid,inPay,debt:Math.max(done-paid,0),adv:Math.max(paid-done,0),left:total-done};
+}
+function projCalc(pid){
+  const p=P(pid), cc=CC.find(c=>c.p===pid)||{sum:0,ds:[],inc:[],acts:[]};
+  const ks=KC.filter(k=>k.p===pid);
+  let contracted=0,pending=0,paid=0,debt=0,adv=0,done=0;
+  ks.forEach(k=>{const c=kcCalc(k); if(k.stage==='Оформление') pending+=k.sum; else {contracted+=c.total; pending+=c.dsPend;} paid+=c.paid; debt+=c.debt; adv+=c.adv; done+=c.done;});
+  const cTotal=cc.sum+sum(cc.ds.filter(d=>d.stage==='Действует'));
+  const cPend=sum(cc.ds.filter(d=>d.stage!=='Действует'));
+  const inc=sum(cc.inc), closed=sum(cc.acts);
+  return {cc,ks,contracted,pending,paid,debt,adv,done,cTotal,cPend,inc,closed,
+    unclosedAdv:Math.max(inc-closed,0), clientOwes:Math.max(closed-inc,0),
+    margin:cTotal-p.budget, freeBudget:p.budget-contracted-pending};
+}
+function costRows(pid){
+  const p=P(pid); const ks=KC.filter(k=>k.p===pid);
+  return p.cost.map(r=>{
+    const mine=ks.filter(k=>k.art===r.a);
+    let con=0,pend=0,paid=0;
+    mine.forEach(k=>{const c=kcCalc(k); if(k.stage==='Оформление') pend+=k.sum; else {con+=c.total; pend+=c.dsPend;} paid+=c.paid;});
+    return {...r,con,pend,paid,over:con+pend-r.plan,ks:mine};
+  });
+}
+
+/* Симптомы П1-П6: правила по данным СП (то же должен уметь бот на стенде) */
+function alerts(pid){
+  const out=[];
+  DOCS.filter(d=>d.p===pid).forEach(d=>{
+    (d.ap||[]).filter(a=>a.st==='wait').forEach(a=>{
+      const n=bdays(a.from);
+      if(n>NORM.approve) out.push({c:'Согласование',rule:'П1',lvl:'bad',t:`${d.title}: ${n} раб. дн. на согласовании, ждём: ${who(a.w)} (${role(a.w)})`,m:`Норматив ${NORM.approve} раб. дн. Задание на согласование с ${fd(a.from)}.`,go:['doc',d.id],src:'Оформление документов: задания БП, дата назначения'});
+    });
+    if(d.stage==='Подписание'&&d.cp){const n=bdays(d.since); if(n>NORM.counterparty) out.push({c:'Согласование',rule:'П1',lvl:'bad',t:`${d.title}: на подписании у контрагента ${n} раб. дн.`,m:`Норматив ожидания контрагента ${NORM.counterparty} раб. дн.`,go:['doc',d.id],src:'Оформление документов: стадия, дата входа в стадию'});}
+    if(d.stage==='Оригиналы'){const n=bdays(d.since); const k=d.k&&K(d.k); if(n>NORM.originals) out.push({c:'Оригиналы',rule:'П6',lvl:'warn',t:`${d.title}: ${k&&k.stage==='Закрыт'?'договор закрыт, а ':''}оригиналы ждём ${n} раб. дн.`,m:`Норматив ${NORM.originals} раб. дн. (уточнить с ЭСТ).`,go:['doc',d.id],src:'Оформление документов: стадия «Оригиналы» + стадия договора'});}
+    if((d.cm||[]).some(c=>c.tense)) out.push({c:'Тон',rule:'П5',lvl:'ai',t:`${d.title}: напряжённая переписка юриста и РП`,m:'Оценка ИИ по комментариям к элементу.',go:['doc',d.id],src:'ИИ: комментарии к элементу СП'});
+  });
+  PAY.filter(x=>{const k=K(x.k);return k&&k.p===pid;}).forEach(x=>{
+    if(x.task&&cdays(x.task.from)>=1) out.push({c:'Оплата',rule:'П3',lvl:'bad',t:`${x.id} (${K(x.k).c}, ${money(x.sum)}): нет ответа больше суток, ждём: ${who(x.task.w)} (${role(x.task.w)})`,m:`Задание на согласование с ${fd(x.task.from)} ${x.task.t}.`,go:['pay',x.id],src:'Заявка на оплату: задание БП, дата назначения'});
+    if(x.stage==='Отклонена'&&!x.reason) out.push({c:'Оплата',rule:'П2',lvl:'warn',t:`${x.id} (${K(x.k).c}) отклонена без причины`,m:`Отклонена ${fd(x.closed)}; долг по акту остаётся.`,go:['pay',x.id],src:'Заявка на оплату: стадия + поле «Причина отклонения»'});
+  });
+  const p=P(pid);
+  if(p.object.passport<100){const n=cdays(TODAY,p.start); out.push({c:'Паспорт',rule:'П4',lvl:'bad',t:`Паспорт объекта ${p.object.id} заполнен на ${p.object.passport}%, а старт проекта ${fd(p.start)} (через ${n} дн.)`,m:'Пока паспорт не заполнен, проект не перейдёт дальше «Заключения договора».',go:['passport',p.id],src:'Объект: заполненность паспорта + Проект: дата старта'});}
+  p.sched.forEach(s=>{ if(s.dep){const k=K(s.dep); const n=cdays(TODAY,s.ps); if(k&&k.stage==='Оформление'&&n>=0&&n<=NORM.depWindow) out.push({c:'Срок',rule:'П4',lvl:'bad',t:`Этап «${s.n}» начинается ${fd(s.ps)} (через ${n} дн.), а договор ${k.id} ещё не подписан`,m:`${k.c}, стадия договора «${k.stage}».`,go:['kc',k.id],src:'Этап проекта: дата начала + Договор с контрагентом: стадия'});}});
+  costRows(pid).forEach(r=>{ if(r.over>0) out.push({c:'Бюджет',rule:'П7',lvl:'warn',t:`Статья «${r.a}»: законтрактовано и в оформлении ${money(r.con+r.pend)} при плане ${money(r.plan)}`,m:`Превышение ${money(r.over)}.`,go:['cost'],src:'Расчёт: договоры с контрагентами по статье против плана себестоимости'});});
+  return out;
+}
+function myTasks(){
+  const out=[];
+  DOCS.forEach(d=>(d.ap||[]).forEach(a=>{if(a.w===ME&&a.st==='wait') out.push({t:`Согласовать: ${d.title}`,p:d.p,from:a.from,go:['doc',d.id]});}));
+  return out;
+}
+
+/* ===================== ТРАССИРОВКА ===================== */
+const TRACE = new Map();
+const SRC = {sp:'СП',c1:'1С',calc:'Расчёт',ai:'ИИ'};
+function src(t,e,f){return {t,e,f};}
+const SRC_TITLE={sp:'смарт-процесс Битрикс24',c1:'данные из 1С',calc:'расчёт по данным портала и 1С',ai:'оценка ИИ'};
+function srcHtml(s){return s?`<div class="src"><span class="st ${s.t}" title="${SRC_TITLE[s.t]}">${SRC[s.t]}</span>${esc(s.e)}${s.f?': '+esc(s.f):''}</div>`:'';}
+function kpi(scr,label,val,s,sub,cls=''){
+  if(s) TRACE.set(scr+'|'+label,{scr,label,...s});
+  const tag = cls==='warn'?' <span class="chip warn">внимание</span>':cls==='bad'?' <span class="chip bad">критично</span>':'';
+  return `<div class="kpi ${cls}"><div class="l">${esc(label)}${tag}</div><div class="v">${val}</div>${sub?`<div class="s">${sub}</div>`:''}${srcHtml(s)}</div>`;
+}
+function reg(scr,label,s){TRACE.set(scr+'|'+label,{scr,label,...s}); return srcHtml(s);}
+
+/* ===================== UI ===================== */
+let state={pid:'P-014'};
+const $=id=>document.getElementById(id);
+function stages(list,cur){const i=list.indexOf(cur);return `<div class="k-stages stages" role="list">${list.map((s,j)=>`<div role="listitem" class="k-stage ${j<i?'is-done':j===i?'is-current':''}"${j===i?' aria-current="step"':''}>${esc(s)}</div>`).join('')}</div>`;}
+function chipFor(st){
+  if(['Действует','Оплачена','Готов','Принят','Закрыт'].includes(st)) return 'ok';
+  if(['Отклонена'].includes(st)) return 'bad';
+  if(['Оформление','Согласование','Подписание','Оригиналы','Согласование руководителем','Согласование ФЭС','На приёмке ПТО'].includes(st)) return 'warn';
+  return 'blue';
+}
+const chip = st => `<span class="chip ${chipFor(st)}">${esc(st)}</span>`;
+function go(...a){location.hash='#'+a.map(encodeURIComponent).join('/');}
+const href = a => '#'+a.map(encodeURIComponent).join('/');
+function link(a,text){return `<a href="${href(a)}">${esc(text)}</a>`;}
+const LVL_NAME={bad:'Критично',warn:'Внимание',ai:'Замечено ИИ'};
+const ALERTS_SHOWN=4;
+function alertsList(al){
+  let i=0, h='';
+  ['bad','warn','ai'].forEach(l=>{ const g=al.filter(a=>a.lvl===l); if(!g.length) return;
+    h+=`<div class="agrp k-caps${i>=ALERTS_SHOWN?' more':''}">${LVL_NAME[l]} · ${g.length}</div>`;
+    g.forEach(a=>{ h+= i>=ALERTS_SHOWN ? alertHtml(a).replace('class="alert"','class="alert more"') : alertHtml(a); i++; });
+  });
+  const rest=al.length-ALERTS_SHOWN;
+  return `<div class="alerts" id="alertsList">${h}</div>${rest>0?`<button class="btn btn-sm btn-quiet alerts-toggle" type="button" aria-expanded="false" aria-controls="alertsList" onclick="toggleAlerts(this,${rest})">Показать ещё ${rest}</button>`:''}`;
+}
+function toggleAlerts(b,rest){ const l=$('alertsList'), o=l.classList.toggle('open'); b.setAttribute('aria-expanded',o); b.textContent=o?'Свернуть':'Показать ещё '+rest; }
+const LVL_ORDER={bad:0,warn:1,ai:2};
+const sortAlerts=al=>al.map((a,i)=>({a,i})).sort((x,y)=>LVL_ORDER[x.a.lvl]-LVL_ORDER[y.a.lvl]||x.i-y.i).map(x=>x.a);
+function alertHtml(a){return `<div class="alert"><div class="code ${a.lvl}" title="Правило ${a.rule} концепции"><span class="sr">${LVL_NAME[a.lvl]}: </span>${a.c}</div><div><div class="t">${link(a.go,a.t)}</div><div class="m">${esc(a.m)}</div>${srcHtml({t:a.src.startsWith('ИИ')?'ai':a.src.startsWith('Расчёт')?'calc':'sp',e:a.src.replace(/^(ИИ|Расчёт): /,'')})}</div></div>`;}
+
+const NAV=[
+ {g:'Проекты'},
+ {id:'projects',t:'Мои проекты'},
+ {id:'summary',t:'Сводка'},
+ {g:'Договоры и деньги'},
+ {id:'docs',t:'Договоры и документы'},
+ {id:'pay',t:'Заявки на оплату'},
+ {id:'kcs',t:'Контрагенты на объекте'},
+ {g:'Витрины (v2)'},
+ {id:'cost',t:'Себестоимость и риски',tag:'витрина'},
+ {id:'vol',t:'Объёмы и приёмка',tag:'витрина'},
+ {g:'Для обсуждения'},
+ {id:'trace',t:'Откуда данные'}
+];
+function closeMenus(){ document.querySelectorAll('.k-menu').forEach(m=>m.hidden=true); document.querySelectorAll('[aria-haspopup][aria-expanded]').forEach(b=>b.setAttribute('aria-expanded','false')); }
+function toggleMenu(id,e){
+  e.stopPropagation(); const m=$(id), btn=e.currentTarget, wasOpen=!m.hidden; closeMenus(); if(wasOpen) return;
+  m.hidden=false; btn.setAttribute('aria-expanded','true');
+  const r=btn.getBoundingClientRect(); m.style.left=Math.max(8,Math.min(r.left,innerWidth-m.offsetWidth-8))+'px'; m.style.top=(r.bottom+scrollY+6)+'px';
+  const f=m.querySelector('a,button'); if(f) f.focus();
+}
+function renderProjMenu(){ $('projMenu').innerHTML=PROJECTS.map(p=>`<li><button type="button" data-pid="${p.id}"${p.id===state.pid?' aria-current="true"':''}>${esc(p.name)}</button></li>`).join(''); }
+const CHEV='<svg class="i" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>';
+function renderNav(cur){
+  let h='';
+  NAV.forEach((n,i)=>{ if(n.g){ if(i>0) h+='<span class="sep" aria-hidden="true"></span>'; return; }
+    h+=`<a href="#${n.id}" class="${n.id===cur?'is-active':''}"${n.id===cur?' aria-current="page"':''}>${n.t}${n.tag?' <small>v2</small>':''}</a>`; });
+  $('nav').innerHTML=h;
+}
+
+/* ---- Мои проекты ---- */
+function vProjects(){
+  const S='Мои проекты';
+  return `<h1>Мои проекты</h1><div class="sub">${PEOPLE[ME].n}, ${PEOPLE[ME].r.toLowerCase()}</div>
+  <div class="grid g3">${PROJECTS.map(p=>{
+    const c=projCalc(p.id), al=alerts(p.id), tot=cdays(p.start,p.end), el=Math.min(Math.max(cdays(p.start),0),tot);
+    return `<div class="card"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px"><h2 style="margin:0">${link(['summary',p.id],p.name)}</h2><span class="chip pstage" style="flex:none;margin-top:2px;--col:${PROJECT_STAGE_COLORS[p.stage]}">${esc(p.stage)}</span></div>
+    <div class="sub" style="margin:4px 0 10px">${esc(p.client)} · ${fd(p.start)} - ${fd(p.end)}</div>
+    <div class="kpis">
+      ${kpi(S,'Договор с клиентом',money(c.cTotal),src('sp','Договор с клиентом','сумма + действующие ДС'))}
+      ${kpi(S,'Тревоги',al.length?`<span style="color:var(--bad)">${al.length}</span>`:'0',src('ai','Симптомы П1-П6','правила по стадиям и заданиям БП'))}
+    </div>
+    <div class="pbar" title="Прошло срока"><i style="width:${tot?Math.round(el/tot*100):0}%"></i></div>
+    <div class="who" style="margin-top:4px">Прошло ${tot?Math.round(el/tot*100):0}% срока проекта${p.object.passport<100?` · паспорт объекта заполнен на ${p.object.passport}%`:''}</div>
+    </div>`;}).join('')}</div>`;
+}
+
+/* ---- Мой проект ---- */
+function gantt(p){
+  const a=D(p.start), b=D(p.end), span=(b-a)||1, pos=s=>Math.max(0,Math.min(100,(D(s)-a)/span*100));
+  const t=pos(TODAY), MN=['янв','фев','мар','апр','май','июн','июл','авг','сен','окт','ноя','дек'];
+  const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-01';
+  const ticks=[]; for(let m=new Date(a.getFullYear(),a.getMonth()+1,1); m<=b; m=new Date(m.getFullYear(),m.getMonth()+1,1)) ticks.push(m);
+  const today=t>0&&t<100?`<div class="today" style="left:${t}%"></div>`:'';
+  return `<div class="gantt"><div class="grow" aria-hidden="true"><div></div><div class="gaxis">${ticks.map(d=>`<span style="left:${pos(iso(d))}%">${MN[d.getMonth()]}</span>`).join('')}</div><div></div></div>${p.sched.map(s=>{
+    const late=s.fe&&s.fe>s.pe, k=s.dep&&K(s.dep), risk=k&&k.stage==='Оформление';
+    const L=pos(s.ps), R=pos(s.pe), RO=late?pos(s.fe):R;
+    const ttl=`План ${fd(s.ps)} – ${fd(s.pe)}${s.fe?`, факт окончания ${fd(s.fe)}`:''}; выполнено ${s.pct}%${risk?'; договор не подписан':''}`;
+    return `<div class="grow"><div>${esc(s.n)}${late?` <span class="chip bad">+${bdays(s.pe,s.fe)} раб. дн.</span>`:''}${risk?` <span class="chip warn">нет договора</span>`:''}</div>
+      <div class="track" title="${ttl}"><span class="sr">${ttl}</span><div class="bar ${risk?'risk':''}" style="left:${L}%;width:${Math.max(R-L,1.5)}%"><div class="f" style="width:${s.pct}%"></div></div>${late?`<div class="bar over" style="left:${R}%;width:${Math.max(RO-R,.8)}%"></div>`:''}${today}</div>
+      <div class="right-n">${s.pct}%</div></div>`;}).join('')}
+  </div><div class="legend"><span><i style="background:var(--ink)"></i>выполнено</span><span><i style="border:1px solid var(--ink-2)"></i>план</span>${p.sched.some(s=>s.fe&&s.fe>s.pe)?'<span><i style="background:var(--hatch-bad);box-shadow:inset 0 0 0 1px var(--bad)"></i>сверх плана</span>':''}${p.sched.some(s=>{const k=s.dep&&K(s.dep);return k&&k.stage==='Оформление';})?'<span><i style="background:var(--hatch-warn);box-shadow:inset 0 0 0 1px var(--warn)"></i>под риском: нет договора</span>':''}${today?`<span><i style="background:var(--brass);width:2px"></i>сегодня, ${fd(TODAY)}</span>`:''}</div>`;
+}
+
+/* Денежный поток «клиент → ЭСТ → подрядчики» на одной шкале.
+   Сплошное — факт, контур — договор или план, пунктир — в оформлении,
+   штриховка — разрыв между деньгами и работами. */
+const M1=v=>(v/1e6).toLocaleString('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2});
+function fkit(top,S){
+  top=Math.max(top,1);
+  const step=top>30e6?10e6:top>12e6?5e6:2e6, max=Math.ceil(top*1.06/step)*step, X=v=>v/max*100;
+  const ticks=[]; for(let v=0;v<=max+1;v+=step) ticks.push(v);
+  const ruler=`<div class="fl-ruler" aria-hidden="true"><div></div><div>${ticks.map((v,i)=>`<span class="${i===0?'u':''}" style="left:${X(v)}%"><i>${Math.round(v/1e6)}</i></span>`).join('')}</div></div>`;
+  const seg=(a,b,cls)=>b>a?`<div class="seg ${cls}" style="left:${X(a)}%;width:${X(b)-X(a)}%"></div>`:'';
+  const dim=(a,b,cls,txt)=>b>a?`<div class="dim ${cls}${X(b)>62?' flip':''}" style="left:${X(a)}%;width:${Math.max(X(b)-X(a),.4)}%"><span>${txt}</span></div>`:'';
+  const row=(label,val,go,segs,dims,note,s)=>`<div class="fl-row">${go?`<a class="fl-l" href="${href(go)}">`:'<div class="fl-l">'}<span>${label}</span><b>${M1(val)}</b>${note?`<small>${note}</small>`:''}${go?'</a>':'</div>'}<div class="fl-t${dims?' has-dim':''}" style="--step:${X(step)}%">${segs}${dims||''}</div>${s?reg(S,label,s):''}</div>`;
+  return {ruler,seg,dim,row};
+}
+function flow(p,c,S){
+  const {ruler,seg,dim,row}=fkit(Math.max(c.cTotal+c.cPend,c.contracted+c.pending,p.budget,c.inc,c.closed,c.paid),S);
+  const cm=Math.min(c.inc,c.closed), km=c.done-c.debt;
+  const marginPct=c.cTotal?Math.round(c.margin/c.cTotal*100):0;
+  return `<div class="flow">${ruler}
+   <div class="fl-grp"><b>Клиент → ЭСТ</b><span>${esc(p.client)} · договор ${esc(c.cc.id||'не заключён')}</span></div>
+   ${row('Договор с клиентом',c.cTotal,['docs'],seg(0,c.cTotal,'plan')+seg(c.cTotal,c.cTotal+c.cPend,'pend'),'',c.cPend?`+ ${M1(c.cPend)} доп. соглашением в оформлении`:'',src('sp','Договор с клиентом','сумма + действующие ДС'))}
+   ${row('Получено от клиента',c.inc,null,seg(0,cm,'fill')+seg(cm,c.inc,'gap-warn'),dim(cm,c.inc,'warn',`аванс не закрыт актами ${M1(c.unclosedAdv)}`),'',src('c1','Поступления по договору','из 1С'))}
+   ${row('Закрыто актами',c.closed,['docs'],seg(0,cm,'fill')+seg(cm,c.closed,'gap-warn'),dim(cm,c.closed,'warn',c.cc.retention?`гарантийное удержание ${M1(c.clientOwes)}, ждём ${fd(c.cc.retentionDue)}`:`клиент должен ${M1(c.clientOwes)}`),'',src('sp','Оформление документов','КС-2/КС-3 клиенту, стадия «Готов»'))}
+   <div class="fl-grp"><b>ЭСТ → подрядчики</b><span>${c.ks.length} ${pl(c.ks.length,'договор','договора','договоров')}</span></div>
+   ${row('План себестоимости',p.budget,['cost'],seg(0,p.budget,'plan'),c.margin>0?dim(p.budget,c.cTotal,'ok',`маржа по плану ${M1(c.margin)} · ${marginPct}%`):dim(c.cTotal,p.budget,'bad',`план выше договора на ${M1(-c.margin)}`),'',src('sp','Проект','план себестоимости (из сметы, v2)'))}
+   ${row('Законтрактовано',c.contracted,['kcs'],seg(0,c.contracted,'plan')+seg(c.contracted,c.contracted+c.pending,'pend'),'',c.pending?`+ ${M1(c.pending)} в оформлении`:'',src('calc','Договоры с контрагентами','Σ (сумма + ДС), стадии «Действует», «Закрыт»'))}
+   ${row('Принято по актам',c.done,['kcs'],seg(0,km,'fill')+seg(km,c.done,'gap-bad'),dim(km,c.done,'bad',`долг подрядчикам ${M1(c.debt)}`),'',src('sp','Оформление документов','КС-2, принятые ПТО'))}
+   ${row('Оплачено подрядчикам',c.paid,['pay'],seg(0,km,'fill')+seg(km,c.paid,'gap-warn'),dim(km,c.paid,'warn',`авансы без работ ${M1(c.adv)}`),'',src('c1','Заявки на оплату','статус «Оплачено» из 1С'))}
+   <div class="fl-legend"><span><i class="l-fill"></i>деньги, закрытые работами</span><span><i class="l-bad"></i>работы приняты, не оплачены — долг ЭСТ</span><span><i class="l-warn"></i>деньги прошли раньше работ — аванс</span><span><i class="l-plan"></i>договор или план</span><span><i class="l-pend"></i>в оформлении</span></div>
+  </div>`;
+}
+function vSummary(){
+  const p=P(state.pid), c=projCalc(p.id), al=sortAlerts(alerts(p.id)), S='Мой проект';
+  const mine=myTasks().filter(x=>x.p===p.id);
+  const late=p.sched.filter(s=>s.fe&&s.fe>s.pe), crit=al.filter(a=>a.lvl==='bad').length;
+  const risky=p.sched.filter(s=>{const k=s.dep&&K(s.dep);return k&&k.stage==='Оформление'&&cdays(TODAY,s.ps)>=0;});
+  const done=p.sched.every(s=>s.pct===100);
+  const s1=done?`Работы завершены ${fd(p.sched[p.sched.length-1].fe||p.end)}.`
+    : cdays(TODAY,p.start)>0?`Старт <b>${fd(p.start)}</b>, сдача по плану <b>${fd(p.end)}</b>.`
+    : `Сдача по плану <b>${fd(p.end)}</b>${late.length?`, ${late.length===1?`этап «${esc(late[0].n)}» закрыт`:`${late.length} ${pl(late.length,'этап','этапа','этапов')} закрыты`} <b class="vb">на ${bdays(late[0].pe,late[0].fe)} раб. дн. позже</b>`:''}${risky.length?`; ${risky.length===1?`«${esc(risky[0].n)}» стартует`:`${risky.length} этапа стартуют`} <b class="vw">без подписанного договора</b>`:''}.`;
+  const s2=c.debt?`Долг подрядчикам <b class="vb">${M1(c.debt)} млн ₽</b>`:'Долгов перед подрядчиками нет';
+  const s3=c.unclosedAdv?`, аванс клиента не закрыт актами на <b>${M1(c.unclosedAdv)} млн ₽</b>.`:c.cc.retention?`, клиент держит гарантийное удержание <b>${M1(c.clientOwes)} млн ₽</b> до ${fd(c.cc.retentionDue)}.`:'.';
+  const acts=[
+    mine.length?`<a class="btn" href="${href(mine[0].go)}"><span>Ждёт вас: <b>${mine.length}</b> ${pl(mine.length,'задание','задания','заданий')}</span></a>`:'',
+    al.length?`<button class="btn${crit?' is-bad':''}" type="button" onclick="$('alertsCard').scrollIntoView({behavior:'smooth',block:'start'})"><span>Тревог <b>${al.length}</b>${crit?`, критичных <b>${crit}</b>`:''}</span></button>`:'',
+    `<button class="btn" type="button" onclick="botAsk('Сводка по проекту')"><span class="aidot"></span>Сводка от ИИ-помощника</button>`].join('');
+  return `<h1>${esc(p.name)}</h1>
+  <div class="sub">${esc(p.client)} · объект ${esc(p.object.id)} «${esc(p.object.name)}» · ${fd(p.start)} – ${fd(p.end)} · данные 1С на ${fd(TODAY)} 09:00</div>
+  ${stages(PROJECT_STAGES,p.stage)}${reg(S,'Стадия проекта',src('sp','Проект','стадия'))}
+  <div class="verdict"><p style="margin:0">${s1} ${s2}${s3}</p><div class="vacts">${acts}</div></div>
+  ${p.object.passport<100?`<div class="banner" id="passportBanner" style="margin-top:16px">Паспорт объекта заполнен на ${p.object.passport}%. Проект не перейдёт дальше «Заключения договора», пока паспорт не заполнен.${reg(S,'Паспорт объекта',src('sp','Объект','обязательные поля стадии «Готов к проекту»'))}</div>`:''}
+  <div class="sumsheet grid g2">
+   <div>
+    <div class="card"><h2>Деньги <span class="who">млн ₽</span></h2>${flow(p,c,S)}</div>
+    <div class="card"><h2>Сроки</h2>${gantt(p)}${reg(S,'График этапов',src('sp','Этап проекта','даты план / факт, % выполнения'))}</div>
+   </div>
+   <div class="rp-side">
+    <div class="card"><h2>Ждут меня <span class="who">${mine.length}</span></h2>${mine.length?mine.map(m=>`<div class="alert"><div class="code task">Задание</div><div><div class="t">${link(m.go,m.t)}</div><div class="m">с ${fd(m.from)}</div></div></div>`).join(''):'<div class="who">Заданий нет</div>'}${reg(S,'Ждут меня',src('sp','Задания на согласование','исполнитель = я, не выполнено'))}</div>
+    <div class="card" id="alertsCard"><h2>Тревоги <span class="who">${al.length}${crit?`, критичных ${crit}`:''}</span></h2>${al.length?alertsList(al):'<div class="who">Всё спокойно</div>'}</div>
+   </div>
+  </div>`;
+}
+
+function costFlow(p,c,S){
+  const {ruler,seg,dim,row}=fkit(Math.max(c.cTotal+c.cPend,p.budget,c.contracted+c.pending),S);
+  const tot=c.contracted+c.pending, pct=c.cTotal?Math.round(c.margin/c.cTotal*100):0;
+  return `<div class="flow">${ruler}
+   ${row('Договор с клиентом',c.cTotal,['docs'],seg(0,c.cTotal,'plan')+seg(c.cTotal,c.cTotal+c.cPend,'pend'),'',c.cPend?`+ ${M1(c.cPend)} доп. соглашением в оформлении`:'',src('sp','Договор с клиентом','сумма + ДС'))}
+   ${row('План себестоимости',p.budget,null,seg(0,p.budget,'plan'),c.margin>0?dim(p.budget,c.cTotal,'ok',`маржа по плану ${M1(c.margin)} · ${pct}%`):'','',src('sp','Проект: план по статьям','импорт из Excel (v2)'))}
+   ${row('Законтрактовано',c.contracted,['kcs'],seg(0,c.contracted,'fill')+seg(c.contracted,tot,'pend'),tot<p.budget?dim(tot,p.budget,'muted',`не законтрактовано ${M1(p.budget-tot)}`):dim(p.budget,tot,'bad',`сверх плана ${M1(tot-p.budget)}`),c.pending?`+ ${M1(c.pending)} в оформлении`:'',src('calc','План − законтрактовано − в оформлении'))}
+  </div>${reg(S,'Маржа по плану',src('calc','Договор с клиентом − план себестоимости'))}${reg(S,'Не законтрактовано',src('calc','План − законтрактовано − в оформлении'))}`;
+}
+/* ---- Договоры и документы ---- */
+function vDocs(){
+  const p=P(state.pid), S='Договоры и документы';
+  const cc=CC.filter(c=>c.p===p.id), ks=KC.filter(k=>k.p===p.id), ds=DOCS.filter(d=>d.p===p.id);
+  const al=alerts(p.id), alarmed=new Set(al.filter(a=>a.go[0]==='doc').map(a=>a.go[1]));
+  return `<h1>Договоры и документы</h1><div class="sub">${esc(p.name)}</div>
+  <div class="card"><h2>Договор с клиентом</h2><table><tr><th>Номер</th><th>Клиент</th><th class="n">Сумма</th><th>ДС</th><th>Стадия</th></tr>
+   ${cc.map(c=>`<tr><td>${esc(c.id)}</td><td>${esc(p.client)}</td><td class="n">${rub(c.sum)}</td><td>${c.ds.map(d=>`${esc(d.n)}: ${money(d.sum)} ${chip(d.stage)}`).join('<br>')||'-'}</td><td>${chip(c.stage)}</td></tr>`).join('')}</table>
+   ${reg(S,'Договор с клиентом',src('sp','Договор с клиентом','номер, сумма, ДС, стадия'))}</div>
+  <div class="card"><h2>Договоры с контрагентами</h2><table><tr><th>Номер</th><th>Контрагент</th><th>Предмет</th><th class="n">Сумма с ДС</th><th class="n">Принято</th><th class="n">Оплачено</th><th>Стадия</th></tr>
+   ${ks.map(k=>{const c=kcCalc(k);return `<tr class="click" onclick="go('kc','${k.id}')"><td>${esc(k.id)}</td><td>${esc(k.c)}</td><td>${esc(k.subj)}</td><td class="n">${rub(c.total)}${c.dsPend?`<br><span class="who">+${money(c.dsPend)} ДС</span>`:''}</td><td class="n">${rub(c.done)}</td><td class="n">${rub(c.paid)}</td><td>${chip(k.stage)}</td></tr>`;}).join('')||'<tr><td colspan="7" class="who">Нет договоров</td></tr>'}</table>
+   ${reg(S,'Договоры с контрагентами',src('sp','Договор с контрагентом','сумма, ДС, акты; оплачено - из 1С через заявки'))}</div>
+  <h2 class="kan-title">Оформление документов</h2>
+  <div class="kan-src">${reg(S,'Канбан документов',src('sp','Оформление документов','стадия, дата входа в стадию, задания БП'))}</div>
+  <div class="k-kanban">${DOC_STAGES.map(st=>{const items=ds.filter(d=>d.stage===st), c=DOC_STAGE_COLORS[st];return `<div class="k-kanban__col" style="--col:${c}"><div class="k-kanban__head">${esc(st)} <small>${items.length}</small></div><div style="height:12px"></div>${items.map(d=>`<div class="k-card" role="link" tabindex="0" onkeydown="if(event.key==='Enter')this.click()" onclick="go('doc','${d.id}')"><div class="k-card__title">${esc(d.title)}</div>${esc(d.type)} · в стадии ${bdays(d.since)} раб. дн.${d.cp?'<br>ждём контрагента':''}${alarmed.has(d.id)?'<br><span class="k-tag is-bad">тревога</span>':''}</div>`).join('')||'<div class="k-kanban__empty">нет документов</div>'}</div>`;}).join('')}</div>`;
+}
+function docModal(id){
+  const d=DOCS.find(x=>x.id===id); if(!d) return '';
+  const k=d.k&&K(d.k);
+  return `<h2>${esc(d.title)}</h2><div class="sub">${esc(d.id)} · ${esc(d.type)} · ${k?`${esc(k.c)}, ${link(['kc',k.id],k.id)}`:esc(d.kc||'')}</div>
+  ${stages(DOC_STAGES,d.stage)}<div class="who">В стадии «${esc(d.stage)}» с ${fd(d.since)} (${bdays(d.since)} раб. дн.)</div>
+  <h2 style="margin-top:14px">Согласование (задания БП)</h2>${(d.ap||[]).map(a=>`<div class="ap"><span class="dot ${a.st==='ok'?'ok':a.st==='wait'?'wait':''}"></span>${esc(who(a.w))}, ${esc(role(a.w))} - ${a.st==='ok'?'согласовано '+fd(a.d):a.st==='wait'?`<b>ждём с ${fd(a.from)}, ${bdays(a.from)} раб. дн.</b>`:'следующий шаг'}</div>`).join('')}
+  ${d.cm?`<h2 style="margin-top:14px">Комментарии</h2>${d.cm.map(c=>`<div class="cm ${c.tense?'tense':''}"><small>${esc(who(c.w))} · ${esc(c.d)}${c.tense?' · ИИ: напряжённый тон':''}</small>${esc(c.t)}</div>`).join('')}`:''}
+  ${d.ap&&d.ap.some(a=>a.w===ME&&a.st==='wait')?`<div style="margin-top:14px;display:flex;gap:8px"><button class="btn btn-md btn-primary" onclick="demoAct('Согласовано')">Согласовать</button><button class="btn btn-md" onclick="demoAct('На доработку')">На доработку</button></div>`:''}`;
+}
+function demoAct(t){$('mBody').insertAdjacentHTML('beforeend',`<div class="banner blue" style="margin-top:12px">Прототип: здесь задание БП завершится с результатом «${esc(t)}», и документ уйдёт на следующий шаг маршрута.</div>`);}
+
+/* ---- Заявки на оплату ---- */
+function vPay(){
+  const p=P(state.pid), S='Заявки на оплату';
+  const pays=PAY.filter(x=>{const k=K(x.k);return k&&k.p===p.id;});
+  const al=alerts(p.id), alarmed=new Set(al.filter(a=>a.go[0]==='pay').map(a=>a.go[1]));
+  return `<h1>Заявки на оплату</h1><div class="sub">${esc(p.name)} · согласование на портале → оплата в 1С → статус возвращается на портал</div>
+  <div class="kan-src">${reg(S,'Канбан заявок',src('sp','Заявка на оплату','стадия, сумма, договор, задания БП'))}${reg(S,'Статус оплаты',src('c1','1С:БИТ (казначейство)','статус платежа, дата оплаты'))}</div>
+  <div class="k-kanban">${PAY_STAGES.map(st=>{const items=pays.filter(x=>x.stage===st), c=PAY_STAGE_COLORS[st];return `<div class="k-kanban__col" style="--col:${c}"><div class="k-kanban__head">${esc(st)} <small>${items.length}</small></div><div class="k-kanban__sum">${money(sum(items))}</div>${items.map(x=>`<div class="k-card" role="link" tabindex="0" onkeydown="if(event.key==='Enter')this.click()" onclick="go('pay','${x.id}')"><div class="k-card__title">${esc(x.id)} · ${money(x.sum)}</div>${esc(K(x.k).c)}<br>${esc(x.w)}${x.c1&&x.c1!=='-'?`<br><span class="st c1">1С</span>${esc(x.c1)}`:''}${alarmed.has(x.id)?'<br><span class="k-tag is-bad">тревога</span>':''}</div>`).join('')}</div>`;}).join('')}</div>`;
+}
+function payModal(id){
+  const x=PAY.find(y=>y.id===id); if(!x) return ''; const k=K(x.k), c=kcCalc(k);
+  return `<h2>${esc(x.id)}: ${rub(x.sum)}</h2><div class="sub">${esc(k.c)} · ${link(['kc',k.id],k.id)} · ${esc(x.w)} · статья «${esc(k.art)}»</div>
+  ${stages(PAY_STAGES.slice(0,5),x.stage==='Отклонена'?'':x.stage)}${x.stage==='Отклонена'?`<div class="banner" style="margin-top:8px">Отклонена ${fd(x.closed)}. Причина: <b>${x.reason||'не указана'}</b>. ИИ-помощник отметил это как симптом П2.</div>`:''}
+  ${x.task?`<div class="ap"><span class="dot wait"></span>${esc(who(x.task.w))}, ${esc(role(x.task.w))}: задание БП с ${fd(x.task.from)} ${x.task.t}, ответа нет</div>`:''}
+  <div class="kpis" style="margin-top:12px">
+   ${kpi('Заявка на оплату','Принято по актам',money(c.done),src('sp','Договор с контрагентом','акты, стадия «Принят»'))}
+   ${kpi('Заявка на оплату','Оплачено ранее',money(c.paid),src('c1','Заявки на оплату','статус из 1С'))}
+   ${kpi('Заявка на оплату','Статус в 1С',esc(x.c1),src('c1','1С:БИТ','статус платежа'))}
+  </div>`;
+}
+
+/* ---- Контрагенты ---- */
+function vKcs(){
+  const p=P(state.pid), S='Контрагенты на объекте', ks=KC.filter(k=>k.p===p.id);
+  return `<h1>Контрагенты на объекте</h1><div class="sub">${esc(p.name)} · объект ${esc(p.object.id)}</div>
+  <div class="card"><table><tr><th>Контрагент</th><th>Договор</th><th class="n">Сумма с ДС</th><th style="min-width:140px">Выполнено / оплачено</th><th class="n">Долг</th><th class="n">Аванс</th><th>Стадия</th></tr>
+  ${ks.map(k=>{const c=kcCalc(k), b=c.total||1;return `<tr class="click" onclick="go('kc','${k.id}')"><td><b>${esc(k.c)}</b><br><span class="who">${esc(k.kind)} · ${esc(k.subj)}</span></td><td>${esc(k.id)}</td><td class="n">${rub(c.total)}</td>
+   <td><div class="bars" title="Принято ${rub(c.done)}, оплачено ${rub(c.paid)}"><i style="width:${Math.min(c.paid,c.done)/b*100}%;background:var(--ok)"></i><i style="width:${c.debt/b*100}%;background:var(--bad)"></i><i style="width:${c.adv/b*100}%;background:var(--warn)"></i></div></td>
+   <td class="n" style="color:${c.debt?'var(--bad)':''}">${c.debt?rub(c.debt):'-'}</td><td class="n">${c.adv?rub(c.adv):'-'}</td><td>${chip(k.stage)}</td></tr>`;}).join('')||'<tr><td colspan="7" class="who">Нет договоров</td></tr>'}</table>
+  <div class="legend"><span><i style="background:var(--ok)"></i>принято и оплачено</span><span><i style="background:var(--bad)"></i>принято, не оплачено</span><span><i style="background:var(--warn)"></i>оплачено авансом</span></div>
+  ${reg(S,'Долг / аванс по контрагенту',src('calc','Принято по актам (СП) против оплачено (1С)'))}</div>`;
+}
+function vKc(id){
+  const k=K(id); if(!k) return vKcs(); state.pid=k.p; const c=kcCalc(k), S='Карточка контрагента на объекте', p=P(k.p);
+  const docs=DOCS.filter(d=>d.k===k.id), pays=PAY.filter(x=>x.k===k.id);
+  const al=alerts(p.id).filter(a=>(a.go[0]==='kc'&&a.go[1]===k.id)||(a.go[0]==='doc'&&docs.some(d=>d.id===a.go[1]))||(a.go[0]==='pay'&&pays.some(x=>x.id===a.go[1])));
+  const estTotal=k.est?sum(k.est,e=>e.q*e.pr):0;
+  return `<div class="who">${link(['kcs'],'← Контрагенты на объекте')}</div>
+  <h1>${esc(k.c)}</h1><div class="sub">${esc(k.kind)} · ${esc(k.subj)} · ${esc(p.name)} · договор ${esc(k.id)} · статья «${esc(k.art)}»</div>
+  ${stages(KC_STAGES,k.stage)}
+  <div class="card" style="margin-top:12px"><div class="kpis">
+   ${kpi(S,'Сумма договора',money(k.sum),src('sp','Договор с контрагентом','сумма'))}
+   ${kpi(S,'ДС',money(c.dsOn),src('sp','Договор с контрагентом','Σ действующих ДС'),c.dsPend?`+ ${money(c.dsPend)} в оформлении`:'')}
+   ${kpi(S,'Итого с ДС',money(c.total),src('calc','Сумма + действующие ДС'))}
+   ${kpi(S,'Принято по актам',money(c.done),src('sp','Оформление документов','КС-2, принятые ПТО'),c.onAcc?`+ ${money(c.onAcc)} на приёмке`:'')}
+   ${kpi(S,'Оплачено',money(c.paid),src('c1','Заявки на оплату','статус «Оплачено» из 1С'),c.inPay?`+ ${money(c.inPay)} в работе`:'')}
+   ${c.adv?kpi(S,'Аванс не закрыт',money(c.adv),src('calc','Оплачено − принято'),'','warn'):kpi(S,'Долг перед контрагентом',money(c.debt),src('calc','Принято − оплачено'),'',c.debt?'bad':'ok')}
+   ${kpi(S,'Остаток работ',money(c.left),src('calc','Итого с ДС − принято'))}
+  </div></div>
+  ${al.length?`<div class="card"><h2>Тревоги</h2>${al.map(alertHtml).join('')}</div>`:''}
+  <div class="grid g2">
+   <div class="card"><h2>Смета договора с учётом ДС</h2>${k.est?`<table><tr><th>Позиция</th><th>Ед.</th><th class="n">Кол-во</th><th class="n">Цена</th><th class="n">Сумма</th></tr>${k.est.map(e=>{const ds=e.ds&&(k.ds||[]).find(x=>x.n.startsWith(e.ds));return `<tr><td>${esc(e.n)}${ds?' '+chip(ds.stage==='Действует'?'ДС действует':'ДС на согласовании'):''}</td><td>${e.u}</td><td class="n">${e.q.toLocaleString('ru-RU')}</td><td class="n">${rub(e.pr)}</td><td class="n">${rub(e.q*e.pr)}</td></tr>`;}).join('')}<tr><td colspan="4"><b>Итого по смете</b></td><td class="n"><b>${rub(estTotal)}</b></td></tr></table>`:`<div class="who">Смета загружается из Excel при оформлении договора. В демо-данных для этого договора не заполнена.</div>`}
+     ${reg(S,'Смета договора',src('sp','Позиции сметы договора','импорт согласованной сметы из Excel (нужен образец)'))}</div>
+   <div class="card"><h2>Акты</h2>${(k.acts||[]).length?`<table>${k.acts.map(a=>`<tr><td>${esc(a.n)}<br><span class="who">${fd(a.d)}</span></td><td class="n">${rub(a.sum)}</td><td>${chip(a.st)}</td></tr>`).join('')}</table>`:'<div class="who">Актов нет</div>'}
+     <h2 style="margin-top:14px">Документы</h2>${docs.length?docs.map(d=>`<div class="ap">${link(['doc',d.id],d.title)} ${chip(d.stage)}</div>`).join(''):'<div class="who">-</div>'}</div>
+  </div>
+  <div class="card"><h2>Заявки на оплату</h2>${pays.length?`<table><tr><th>Заявка</th><th>Назначение</th><th class="n">Сумма</th><th>Стадия</th><th>1С</th></tr>${pays.map(x=>`<tr class="click" onclick="go('pay','${x.id}')"><td>${x.id}</td><td>${esc(x.w)}</td><td class="n">${rub(x.sum)}</td><td>${chip(x.stage)}</td><td>${esc(x.c1)}</td></tr>`).join('')}</table>`:'<div class="who">Заявок нет</div>'}</div>
+  <button class="btn btn-md" onclick="botAsk('Что с подрядчиком ${esc(k.c).replace(/'/g,'')}')">Спросить ИИ-помощника об этом подрядчике</button>`;
+}
+
+/* ---- Витрина: себестоимость ---- */
+function vCost(){
+  const p=P(state.pid), S='Себестоимость и риски', rows=costRows(p.id), c=projCalc(p.id);
+  const mx=Math.max(...rows.map(r=>Math.max(r.plan,r.con+r.pend)),1);
+  return `<h1>Себестоимость и риски</h1><div class="sub">${esc(p.name)}</div>
+  <div class="banner"><b>Витрина.</b> Показывает направление. Сейчас план себестоимости живёт в Excel в Nextcloud; здесь он условный. Законтрактовано и оплачено - уже из СП и 1С. Полная модель (смета, риски, «стоимость компании») - v2, после образцов Excel.</div>
+  <div class="card"><h2>Договор и себестоимость <span class="who">млн ₽</span></h2>${costFlow(p,c,S)}</div>
+  <div class="card"><h2>По статьям</h2><div class="legend"><span><i style="border:1.5px solid var(--ink)"></i>план статьи</span><span><i style="background:var(--ink)"></i>законтрактовано</span><span><i style="border:1.5px dashed var(--ink-2)"></i>в оформлении</span><span><i style="background:var(--hatch-bad);box-shadow:inset 0 0 0 1px var(--bad)"></i>сверх плана</span></div>
+  <table><tr><th>Статья</th><th class="n">План</th><th class="n">Законтр.</th><th class="n">В оформл.</th><th class="n">Оплачено</th><th style="min-width:180px"></th></tr>
+  ${rows.map(r=>{const w=x=>x/mx*100, con=Math.min(r.con,r.plan), pend=Math.max(Math.min(r.con+r.pend,r.plan)-r.con,0), over=Math.max(r.over,0);
+   return `<tr><td>${esc(r.a)}${r.over>0?' <span class="chip bad">перерасход</span>':''}${r.con+r.pend===0&&!['Материалы ЭСТ','Накладные и прочее'].includes(r.a)?' <span class="chip warn">нет договора</span>':''}</td><td class="n">${money(r.plan)}</td><td class="n">${r.con?money(r.con):'-'}</td><td class="n">${r.pend?money(r.pend):'-'}</td><td class="n">${r.paid?money(r.paid):'-'}</td>
+   <td><div class="cbar"><div class="seg plan" style="left:0;width:${w(r.plan)}%"></div><div class="seg fill" style="left:0;width:${w(con)}%"></div><div class="seg pend" style="left:${w(con)}%;width:${w(pend)}%"></div><div class="seg gap-bad" style="left:${w(r.plan)}%;width:${w(over)}%"></div></div></td></tr>`;}).join('')}</table>
+  ${reg(S,'Статьи себестоимости',src('calc','План по статьям (Excel, v2) против договоров с контрагентами по полю «Статья»'))}</div>
+  <div class="card"><h2>Риски</h2>${alerts(p.id).filter(a=>['Бюджет','Срок'].includes(a.c)).map(alertHtml).join('')||'<div class="who">Нет</div>'}</div>`;
+}
+
+/* ---- Витрина: объёмы ---- */
+function vVol(){
+  const p=P(state.pid), S='Объёмы и приёмка';
+  return `<h1>Объёмы и приёмка</h1><div class="sub">${esc(p.name)}</div>
+  <div class="banner"><b>Витрина.</b> Путь объёма: позиция ВОР заказчика → виды работ ЭСТ → отчёт субподрядчика → приёмка ПТО → закрытие заказчику. Сейчас каждый шаг - отдельный Excel. Модель сметы и ВОР - v2, после образцов файлов.</div>
+  ${p.vol.length?`<div class="card"><table><tr><th>Позиция ВОР заказчика</th><th>Виды работ ЭСТ</th><th>Подрядчик</th><th class="n">По смете</th><th class="n">Отчёт подрядчика</th><th class="n">Принято ПТО</th><th class="n">Закрыто заказчику</th></tr>
+  ${p.vol.map(v=>`<tr><td><b>${esc(v.pos)}</b>, ${v.u}</td><td>${v.works.map(esc).join('<br>')}</td><td>${link(['kc',v.k],K(v.k).c)}</td><td class="n">${v.q}</td><td class="n">${v.rep}</td><td class="n">${v.acc}${v.acc<v.rep?`<br><span class="chip warn">−${v.rep-v.acc} ждут приёмки</span>`:''}</td><td class="n">${v.cl}${v.cl<v.acc?`<br><span class="chip blue">${v.acc-v.cl} можно закрыть</span>`:''}</td></tr>`).join('')}</table>
+  ${reg(S,'Позиция ВОР заказчика',src('sp','ВОР заказчика','импорт сметы заказчика (v2)'))}${reg(S,'Отчёт подрядчика',src('sp','Отчёт о выполнении','подрядчик отчитывается по согласованной смете (v2)'))}${reg(S,'Принято ПТО',src('sp','Приёмка ПТО','задание БП инженеру ПТО (v2)'))}</div>
+  <div class="card"><h2>Что это даёт РП</h2><ul><li>Объём, который можно предъявить заказчику, виден сразу, без сводной таблицы.</li><li>Расхождение «подрядчик отчитался - ПТО не принял» видно по каждой позиции.</li><li>Связка позиции заказчика с видами работ ЭСТ хранится, поэтому закрытие идёт в наименованиях заказчика.</li></ul></div>`:'<div class="card who">Для этого проекта демо-данных по объёмам нет.</div>'}`;
+}
+
+/* ---- Откуда данные ---- */
+function vTrace(){
+  /* прогоняем все экраны, чтобы собрать реестр */
+  const keep=state.pid; PROJECTS.forEach(p=>{state.pid=p.id;vSummary();vDocs();vPay();vKcs();vCost();vVol();}); vProjects(); KC.forEach(k=>vKc(k.id)); state.pid=keep;
+  const rows=[...TRACE.values()]; const order=['Мои проекты','Мой проект','Договоры и документы','Заявки на оплату','Контрагенты на объекте','Карточка контрагента на объекте','Заявка на оплату','Себестоимость и риски','Объёмы и приёмка'];
+  rows.sort((a,b)=>order.indexOf(a.scr)-order.indexOf(b.scr));
+  const cnt=t=>rows.filter(r=>r.t===t).length;
+  return `<h1>Откуда данные</h1><div class="sub">Каждый показатель прототипа и его источник. Отсюда - список полей, которые обязаны быть в смарт-процессах.</div>
+  <p class="srcline">Показателей по источникам: ${Object.keys(SRC).map(t=>`<span class="st ${t}" title="${SRC_TITLE[t]}">${SRC[t]}</span> ${cnt(t)}`).join(' · ')}</p>
+  <div class="card"><table><tr><th>Экран</th><th>Показатель</th><th>Источник</th><th>Сущность и поле</th></tr>
+  ${rows.map(r=>`<tr><td>${esc(r.scr)}</td><td>${esc(r.label)}</td><td><span class="st ${r.t}">${SRC[r.t]}</span></td><td>${esc(r.e)}${r.f?': '+esc(r.f):''}</td></tr>`).join('')}</table></div>`;
+}
+
+/* ===================== ИИ-ПОМОЩНИК (шаблоны по демо-данным) ===================== */
+function botAnswer(q){
+  const p=P(state.pid), c=projCalc(p.id), al=sortAlerts(alerts(p.id)), ql=q.toLowerCase();
+  const kc=KC.filter(k=>k.p===p.id).find(k=>ql.includes(k.c.replace(/ООО |«|»/g,'').toLowerCase().split(' ')[0]));
+  if(kc){const x=kcCalc(kc), a=alerts(p.id).filter(z=>z.t.includes(kc.id)||z.t.includes(kc.c));
+    return {h:`<b>${esc(kc.c)}</b>, договор ${esc(kc.id)} (${esc(kc.stage.toLowerCase())}).<ul><li>Сумма с ДС ${money(x.total)}${x.dsPend?`, ещё ${money(x.dsPend)} ДС на согласовании`:''}.</li><li>Принято ${money(x.done)}${x.onAcc?`, на приёмке ПТО ${money(x.onAcc)}`:''}; оплачено ${money(x.paid)}.</li><li>${x.debt?`Долг ЭСТ перед подрядчиком <b>${money(x.debt)}</b>.`:x.adv?`Аванс не закрыт работами: ${money(x.adv)}.`:'Взаиморасчёты закрыты.'}</li>${a.map(z=>`<li>${z.c}: ${esc(z.t)}</li>`).join('')}</ul>`,
+      why:'Договор с контрагентом, акты, заявки на оплату (статусы 1С), задания БП'};}
+  if(/сводк|кратко|как дела|состояни/.test(ql)){
+    const late=p.sched.filter(s=>s.fe&&s.fe>s.pe), cur=p.sched.find(s=>s.pct>0&&s.pct<100);
+    return {h:`<b>${esc(p.name)}</b>, стадия «${esc(p.stage)}».<ul>
+      <li>Сроки: ${cur?`идёт «${esc(cur.n)}», ${cur.pct}%`:'активных этапов нет'}${late.length?`; с отставанием закрыт этап «${esc(late[0].n)}»`:''}. Сдача по плану ${fd(p.end)}.</li>
+      <li>Клиент: договор ${money(c.cTotal)}, получено ${money(c.inc)}, закрыто актами ${money(c.closed)}${c.unclosedAdv?`; незакрытый аванс ${money(c.unclosedAdv)}`:''}${c.cc.retention?`; гарантийное удержание ${money(c.clientOwes)} до ${fd(c.cc.retentionDue)}`:''}.</li>
+      <li>Подрядчики: законтрактовано ${money(c.contracted)} из плана ${money(p.budget)}${c.pending?`, в оформлении ещё ${money(c.pending)}`:''}; долг перед подрядчиками ${money(c.debt)}.</li></ul>
+      ${al.length?`Главное — ${Math.min(4,al.length)} из ${al.length} тревог, по важности:<ul>${al.slice(0,4).map(z=>`<li>${z.c}: ${link(z.go,z.t)}</li>`).join('')}</ul>${al.length>4?'Остальные — в карточке «Тревоги» на сводке.':''}`:'Тревог нет.'}`,
+      why:'Проект, Этапы проекта, Договоры (СП), поступления и оплаты (1С), задания БП'};}
+  if(/узк|тревог|горит|риск|проблем|застр/.test(ql)){
+    return {h:al.length?`Нашёл ${al.length}, по важности:<ul>${al.map(z=>`<li><b>${z.c}.</b> ${link(z.go,z.t)}; ${esc(lc1(z.m))}</li>`).join('')}</ul>`:'Узких мест не вижу.',why:'Правила тревог по стадиям, датам и заданиям на согласование; «Тон» — оценка ИИ по комментариям'};}
+  if(/сегодня|мне сделать|ждут|мои задан/.test(ql)){
+    const m=myTasks();
+    return {h:m.length?`Ждут вашего решения:<ul>${m.map(z=>`<li>${esc(z.t)} (${esc(P(z.p).name)}, с ${fd(z.from)})</li>`).join('')}</ul>${al.filter(z=>z.lvl==='bad').length?`И стоит напомнить коллегам по ${al.filter(z=>z.lvl==='bad').length} пунктам из тревог.`:''}`:'Ваших заданий нет.',why:'Задания БП, где исполнитель - вы'};}
+  if(/долг|должн|оплат|деньг/.test(ql)){
+    const ks=KC.filter(k=>k.p===p.id).map(k=>({k,x:kcCalc(k)})).filter(z=>z.x.debt);
+    return {h:!c.debt?`Долгов перед подрядчиками нет. Клиент: получено ${money(c.inc)}, закрыто актами ${money(c.closed)}${c.cc.retention?`, гарантийное удержание ${money(c.clientOwes)} ожидаем ${fd(c.cc.retentionDue)}`:''}.`:`Долг ЭСТ перед подрядчиками ${money(c.debt)}:<ul>${ks.map(z=>`<li>${esc(z.k.c)}: ${money(z.x.debt)}${PAY.filter(y=>y.k===z.k.id&&!['Оплачена'].includes(y.stage)).map(y=>` - заявка ${y.id} «${esc(y.stage)}»`).join('')}</li>`).join('')}</ul>Клиент: получено ${money(c.inc)}, закрыто актами ${money(c.closed)}.`,why:'Акты (СП) против оплат (1С)'};}
+  return {h:'В прототипе я отвечаю по шаблонам на вопросы из подсказок и о подрядчиках по названию. На демо-стенде этот вопрос уйдёт в языковую модель вместе с данными проекта из СП.',why:'Прототип'};
+}
+const CHIPS=['Сводка по проекту','Где узкие места?','Что мне сделать сегодня?','Кому мы должны?','Что с подрядчиком ЭлектроСтрой?'];
+function botAsk(q){
+  openBot();
+  const a=botAnswer(q);
+  $('log').insertAdjacentHTML('beforeend',`<div class="msg u">${esc(q)}</div><div class="msg b">${a.h}<div class="why">Источник: ${esc(a.why)}</div></div>`);
+  $('log').scrollTop=1e9;
+}
+let botReturn=null;
+const BOT_INTRO=`<div class="msg b">Я вижу данные смарт-процессов по вашим проектам: стадии, сроки, суммы, задания на согласование и комментарии. Спросите о проекте или выберите подсказку.<div class="why">В прототипе ответы собраны по шаблонам из демо-данных; на стенде - языковая модель.</div></div>`;
+function openBot(){ const b=$('bot'); if(!b.classList.contains('open')) botReturn=document.activeElement; if(!$('log').children.length) $('log').innerHTML=BOT_INTRO; b.classList.add('open'); b.inert=false; $('botCtx').textContent=P(state.pid).name; setTimeout(()=>$('botQ').focus(),60); }
+function closeBot(){ const b=$('bot'); if(!b.classList.contains('open')) return; b.classList.remove('open'); b.inert=true; if(botReturn&&botReturn.focus) botReturn.focus(); }
+
+/* ===================== РОУТЕР ===================== */
+function route(){
+  const parts=location.hash.slice(1).split('/').map(decodeURIComponent).filter(Boolean);
+  let [v,id]=parts; v=v||'summary';
+  if((v==='summary'||v==='passport')&&id&&P(id)) state.pid=id;
+  closeMenus();
+  let html, nav=v;
+  if(v==='doc'){const d=DOCS.find(x=>x.id===id); if(d){state.pid=d.p; html=vDocs(); nav='docs'; openModal(docModal(id));}}
+  else if(v==='pay'&&id){const x=PAY.find(y=>y.id===id); if(x){state.pid=K(x.k).p; html=vPay(); openModal(payModal(id));}}
+  else if(v==='kc'){html=vKc(id); nav='kcs';}
+  else if(v==='passport'){html=vSummary(); nav='summary';}
+  if(!html){ closeModal(); html=({projects:vProjects,summary:vSummary,docs:vDocs,pay:vPay,kcs:vKcs,cost:vCost,vol:vVol,trace:vTrace}[v]||vSummary)(); }
+  $('view').innerHTML=html; liftHead(); renderNav(nav); renderProjMenu(); $('botCtx').textContent=P(state.pid).name;
+  $('psel').hidden=['projects','trace'].includes(nav); $('psel').innerHTML=`<span><span class="pid">${P(state.pid).id}</span> ${esc(P(state.pid).name)}</span>${CHEV}`; $('psel').setAttribute('aria-label','Проект: '+P(state.pid).name+'. Выбрать другой');
+  if(v==='passport'){ const b=$('passportBanner'); if(b){ b.scrollIntoView({block:'center'}); b.classList.add('flash'); setTimeout(()=>b.classList.remove('flash'),1800); } }
+  else if(!['doc','pay'].includes(v)||!id) window.scrollTo(0,0);
+}
+function liftHead(){
+  const v=$('view'), meta=$('pmeta'); meta.innerHTML=''; $('ptitle').textContent='';
+  while(v.firstElementChild && v.firstElementChild.matches('h1,.who,.sub,.stages,.src,.verdict')){
+    const el=v.firstElementChild;
+    if(el.tagName==='H1'){ $('ptitle').innerHTML=el.innerHTML; el.remove(); }
+    else if(el.matches('.sub')&&el.textContent.trim()===P(state.pid).name) el.remove();
+    else meta.appendChild(el);
+  }
+  document.title=$('ptitle').textContent+' · Рабочее место РП · ЭСТ';
+}
+function openModal(h){ $('mBody').innerHTML=h; $('modal').classList.add('is-open'); }
+function closeModal(){ $('modal').classList.remove('is-open'); }
+
+function init(){
+  $('psel').onclick=e=>toggleMenu('projMenu',e);
+  $('projMenu').onclick=e=>{ const b=e.target.closest('button[data-pid]'); if(!b) return;
+    state.pid=b.dataset.pid; closeMenus();
+    const v=decodeURIComponent(location.hash.slice(1).split('/')[0]||'summary');
+    if(['summary','doc','pay','kc','passport'].includes(v)) go('summary',state.pid); else route(); $('psel').focus(); };
+  $('who').innerHTML=`<span class="nm">${PEOPLE[ME].n}</span><span class="ini">${PEOPLE[ME].n.split(' ').map(w=>w[0]).join('')}</span>${CHEV}`; $('who').setAttribute('aria-label',PEOPLE[ME].n+': меню');
+  $('who').onclick=e=>toggleMenu('userMenu',e);
+  $('trT').onclick=()=>{ const on=document.body.classList.toggle('trace'), b=$('trT'); b.setAttribute('aria-pressed',on); $('trM').textContent=on?'Скрыть источники данных':'Показать источники данных'; };
+  document.addEventListener('click',e=>{ if(!e.target.closest('.k-menu')) closeMenus(); });
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'){ closeMenus(); closeBot(); if($('modal').classList.contains('is-open')){closeModal(); history.back();} }});
+  $('botTop').onclick=openBot; $('trM').onclick=()=>{ $('trT').click(); closeMenus(); };
+  $('botNew').onclick=()=>{ $('log').innerHTML=BOT_INTRO; $('botQ').focus(); };
+  $('botX').onclick=closeBot;
+  $('chips').innerHTML=CHIPS.map(c=>`<button type="button">${c}</button>`).join('');
+  $('chips').onclick=e=>{ if(e.target.tagName==='BUTTON') botAsk(e.target.textContent); };
+  $('botF').onsubmit=e=>{e.preventDefault(); const q=$('botQ').value.trim(); if(q){botAsk(q); $('botQ').value='';}};
+  $('mX').onclick=()=>{ closeModal(); history.back(); };
+  $('modal').onclick=e=>{ if(e.target.id==='modal'){ closeModal(); history.back(); } };
+  window.onhashchange=route;
+  route();
+}
+if(typeof window!=='undefined' && document.getElementById('view')) init();
+</script>
+<script>
+(()=>{const r=document.documentElement,b=document.getElementById('themeT');
+const set=d=>{r.classList.toggle('dark',d);r.classList.toggle('light',!d);b.textContent=d?'Светлая тема':'Тёмная тема';};
+if(/[?&]theme=dark/.test(location.search))set(true);b.onclick=()=>set(!r.classList.contains('dark'));})();
+</script>
+</body>
+</html>

@@ -695,7 +695,7 @@ function vCost(){
    return `<tr><td>${esc(r.a)}${r.over>0?' <span class="chip bad">перерасход</span>':''}${r.con+r.pend===0&&!['Материалы ЭСТ','Накладные и прочее'].includes(r.a)?' <span class="chip warn">нет договора</span>':''}</td><td class="n">${money(r.plan)}</td><td class="n">${r.con?money(r.con):'-'}</td><td class="n">${r.pend?money(r.pend):'-'}</td><td class="n">${r.paid?money(r.paid):'-'}</td>
    <td><div style="position:relative;height:12px;background:var(--track);border-radius:3px"><div style="position:absolute;left:0;height:12px;width:${w(con)}%;background:var(--accent);border-radius:3px 0 0 3px"></div><div style="position:absolute;left:${w(con)}%;height:12px;width:${w(pend)}%;background:var(--accent)"></div><div style="position:absolute;left:${w(r.plan)}%;height:12px;width:${w(over)}%;background:var(--bad)"></div><div style="position:absolute;left:${w(r.plan)}%;top:-3px;height:18px;width:2px;background:var(--ink)"></div></div></td></tr>`;}).join('')}</table>
   ${reg(S,'Статьи себестоимости',src('calc','План по статьям (Excel, v2) против договоров с контрагентами по полю «Статья»'))}</div>
-  <div class="card"><h2>Риски</h2>${alerts(p.id).filter(a=>a.c==='₽'||a.c==='П4').map(alertHtml).join('')||'<div class="who">Нет</div>'}</div>`;
+  <div class="card"><h2>Риски</h2>${alerts(p.id).filter(a=>['Бюджет','Срок'].includes(a.c)).map(alertHtml).join('')||'<div class="who">Нет</div>'}</div>`;
 }
 
 /* ---- Витрина: объёмы ---- */
