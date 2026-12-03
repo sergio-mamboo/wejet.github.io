@@ -9,13 +9,13 @@
 <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* Прототип РП ЭСТ, вариант Б: «инженерный лист». Свой стиль, без набора Б24.
-   Бумага и тушь, тонкие линии вместо карточек, латунь ЭСТ — единственный акцент,
-   красный и янтарь — только тревоги, разрывы — чертёжной штриховкой. */
+   Бумага и тушь (чёрно-белый стиль ЭСТ), тонкие линии вместо карточек; винно-красный
+   ЭСТ — только знак в шапке; красный и янтарь — тревоги; разрывы — штриховкой. */
 :root{
   --field:#ECEEEB;--grid:rgba(29,29,27,.045);--sheet:#FFFFFF;--sheet-2:#F6F7F4;
   --ink:#1D1D1B;--ink-2:#45453F;--muted:#64645D;
   --rule:#D6D8D2;--rule-2:#E7E8E3;--rule-strong:#9C9D96;
-  --brass:#B39A5B;--brass-ink:#76612B;--brass-wash:#F3EEE0;
+  --brand:#8A1429;--brass:#1D1D1B;--brass-ink:#1D1D1B;--brass-wash:#E4E6E1;--on-accent:#FFFFFF;
   --bad:#C23B30;--bad-ink:#A2261C;--bad-soft:#FBEBE9;
   --warn:#C88A1C;--warn-ink:#87570C;--warn-soft:#FBF1DE;
   --ok:#3E7B4F;--ok-ink:#2D633E;--ok-soft:#E7F1E9;
@@ -29,7 +29,7 @@
   --field:#111315;--grid:rgba(231,229,223,.035);--sheet:#1A1D20;--sheet-2:#212529;
   --ink:#E8E6E0;--ink-2:#C4C2BB;--muted:#9D9B94;
   --rule:#353A3F;--rule-2:#2A2E33;--rule-strong:#6C7074;
-  --brass:#C6AE78;--brass-ink:#D8C28E;--brass-wash:#2C2920;
+  --brand:#E8E6E0;--brass:#E8E6E0;--brass-ink:#E8E6E0;--brass-wash:#3A3F44;--on-accent:#111315;
   --bad:#EC6B5F;--bad-ink:#F49A8F;--bad-soft:#3A201D;
   --warn:#DDA23F;--warn-ink:#EDC06E;--warn-soft:#342A17;
   --ok:#6CAF7E;--ok-ink:#8FC89D;--ok-soft:#1B2D21;
@@ -50,7 +50,7 @@
 html{background:var(--field)}
 body{margin:0;font:400 14px/1.45 var(--font);color:var(--ink);-webkit-font-smoothing:antialiased;font-feature-settings:"tnum" 1,"lnum" 1}
 ::selection{background:var(--brass-wash);color:var(--ink)}
-.dark ::selection{background:var(--brass);color:#111}
+.dark ::selection{background:var(--brass-wash);color:var(--ink)}
 :focus-visible{outline:2px solid var(--brass-ink);outline-offset:2px}
 *{scrollbar-width:thin;scrollbar-color:var(--rule-strong) transparent}
 a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--rule-strong);text-underline-offset:3px;cursor:pointer}
@@ -61,13 +61,13 @@ svg.i{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-widt
 .app{position:sticky;top:0;z-index:50;background:var(--sheet);border-bottom:1px solid var(--rule)}
 .app__bar{max-width:1360px;margin:0 auto;padding:0 28px;height:54px;display:flex;align-items:center;gap:10px}
 .app__name{display:flex;align-items:baseline;gap:10px;text-decoration:none;white-space:nowrap;margin-right:8px}
-.app__name b{font-weight:700;letter-spacing:.08em;color:var(--brass-ink);font-size:15px}
+.app__name b{font-weight:700;letter-spacing:.08em;color:var(--brand);font-size:15px}
 .app__name span{color:var(--ink);font-weight:500}
 .app__sp{flex:1}
 .tabs{max-width:1360px;margin:0 auto;padding:0 28px;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
 .tabs a{display:flex;align-items:center;gap:6px;height:40px;padding:0 10px;color:var(--ink-2);text-decoration:none;white-space:nowrap;border-bottom:2px solid transparent;font-weight:500}
 .tabs a:hover{color:var(--ink);border-bottom-color:var(--rule-strong)}
-.tabs a.is-active{color:var(--ink);border-bottom-color:var(--brass)}
+.tabs a.is-active{color:var(--ink);border-bottom-color:var(--ink);font-weight:600}
 .tabs .sep{width:1px;background:var(--rule);margin:10px 6px;flex:none}
 .tabs small{font-size:11px;color:var(--muted);border:1px solid var(--rule);padding:0 4px;border-radius:2px;line-height:15px}
 
@@ -78,12 +78,12 @@ svg.i{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-widt
 .btn:disabled{opacity:.5;cursor:default}
 .btn-sm{height:28px;padding:0 10px;font-size:13px}
 .btn-lg{height:36px}
-.btn-primary{background:var(--brass);border-color:var(--brass);color:#1D1D1B}
-.btn-primary:hover{background:color-mix(in srgb,var(--brass) 86%,var(--ink));border-color:color-mix(in srgb,var(--brass) 86%,var(--ink))}
-.btn-ai{background:var(--brass);border-color:var(--brass);color:#1D1D1B}
-.btn-ai:hover{background:color-mix(in srgb,var(--brass) 86%,var(--ink));border-color:color-mix(in srgb,var(--brass) 86%,var(--ink))}
+.btn-primary{background:var(--brass);border-color:var(--brass);color:var(--on-accent)}
+.btn-primary:hover{background:var(--ink-2);border-color:var(--ink-2)}
+.btn-ai{background:var(--brass);border-color:var(--brass);color:var(--on-accent)}
+.btn-ai:hover{background:var(--ink-2);border-color:var(--ink-2)}
 .btn-ai::before,.aidot{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--ai);flex:none}
-.btn-ai::before{background:#1D1D1B}
+.btn-ai::before{background:var(--on-accent)}
 .btn-quiet{border-color:transparent;background:none}
 .btn-quiet:hover{background:var(--sheet-2);border-color:transparent}
 .btn[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--sheet)}
@@ -125,8 +125,8 @@ h2{font-size:16px;font-weight:600;margin:0 0 14px}
 .k-stage::before{content:"";position:absolute;left:0;top:-6px;width:1px;height:10px;background:var(--rule-strong)}
 .k-stage.is-done{border-top-color:var(--ink-2);color:var(--ink-2)}
 .k-stage.is-done::before{background:var(--ink-2)}
-.k-stage.is-current{border-top:4px solid var(--brass);padding-top:7px;color:var(--ink);font-weight:600}
-.k-stage.is-current::before{background:var(--brass);width:2px;height:12px;top:-10px}
+.k-stage.is-current{border-top:4px solid var(--ink);padding-top:7px;color:var(--ink);font-weight:600}
+.k-stage.is-current::before{background:var(--ink);width:2px;height:12px;top:-10px}
 
 /* ---- вердикт ---- */
 .verdict{margin:18px 0 0;max-width:68ch;font-size:19px;line-height:1.5;color:var(--ink-2);text-wrap:pretty}
@@ -189,7 +189,7 @@ a.fl-l:hover span{text-decoration:underline;text-underline-offset:3px}
 .trace .src{display:block}
 .fl-row .src{grid-column:1/-1;margin:0 0 6px}
 .st{display:inline-block;font-size:10.5px;font-weight:600;line-height:14px;border:1px solid currentColor;border-radius:2px;padding:0 4px;margin-right:5px;vertical-align:1px}
-.st.sp{color:var(--ink-2)}.st.c1{color:var(--brass-ink)}.st.calc{color:var(--ok-ink)}.st.ai{color:var(--ai-ink)}
+.st.sp{color:var(--ink-2)}.st.c1{color:var(--warn-ink)}.st.calc{color:var(--ok-ink)}.st.ai{color:var(--ai-ink)}
 
 /* ---- таблицы ---- */
 table{width:100%;border-collapse:collapse;font-size:13.5px}
@@ -201,14 +201,14 @@ tr.click{cursor:pointer} tr.click:hover td{background:var(--sheet-2)}
 .chip.ok{border-color:color-mix(in srgb,var(--ok) 60%,var(--sheet));color:var(--ok-ink)}
 .chip.warn{border-color:color-mix(in srgb,var(--warn) 65%,var(--sheet));color:var(--warn-ink)}
 .chip.bad{border-color:color-mix(in srgb,var(--bad) 60%,var(--sheet));color:var(--bad-ink)}
-.chip.blue{border-color:var(--brass);color:var(--brass-ink)}
-.chip.pstage{border-color:var(--brass);color:var(--brass-ink)}
+.chip.blue{border-color:var(--ink-2);color:var(--ink)}
+.chip.pstage{border-color:var(--ink-2);color:var(--ink)}
 
 /* ---- задания и тревоги ---- */
 .alert{display:grid;grid-template-columns:104px minmax(0,1fr);gap:12px;padding:10px 0;border-bottom:1px solid var(--rule-2)}
 .alert:last-child{border-bottom:0}
 .code{font-weight:600;font-size:12px;height:22px;padding:0 8px;border-radius:2px;display:flex;align-items:center;justify-content:center;border:1px solid transparent}
-.code.bad{background:var(--bad-soft);color:var(--bad-ink)}.code.warn{background:var(--warn-soft);color:var(--warn-ink)}.code.ai{border-color:var(--ai);color:var(--ai-ink)}.code.task{border-color:var(--brass);color:var(--brass-ink)}
+.code.bad{background:var(--bad-soft);color:var(--bad-ink)}.code.warn{background:var(--warn-soft);color:var(--warn-ink)}.code.ai{border-color:var(--ai);color:var(--ai-ink)}.code.task{border-color:var(--ink-2);color:var(--ink)}
 .k-caps{font-size:12px;font-weight:600;letter-spacing:.02em;color:var(--muted);margin:14px 0 2px}
 .k-caps:first-child{margin-top:0}
 .alerts .more{display:none}.alerts.open .more{display:grid}.alerts.open .k-caps.more{display:block}
@@ -230,7 +230,7 @@ tr.click{cursor:pointer} tr.click:hover td{background:var(--sheet-2)}
 .bar.risk{background:var(--hatch-warn),var(--sheet);border-color:var(--warn)}
 .gaxis{position:relative;height:20px;color:var(--muted);font-size:11px}
 .gaxis span{position:absolute;bottom:0;padding-left:4px;border-left:1px solid var(--rule-strong);line-height:14px;white-space:nowrap}
-.today{position:absolute;top:-6px;bottom:-6px;width:2px;background:var(--brass)}
+.today{position:absolute;top:-6px;bottom:-6px;width:0;border-left:1.5px dashed var(--ink)}
 .right-n{text-align:right;color:var(--ink-2)}
 .legend{display:flex;gap:6px 16px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:10px 0 4px}
 .legend i{display:inline-block;width:18px;height:10px;margin-right:5px;vertical-align:-1px}
@@ -256,7 +256,7 @@ tr.click{cursor:pointer} tr.click:hover td{background:var(--sheet-2)}
 .k-menu{list-style:none;margin:0;padding:6px 0;background:var(--sheet);border:1px solid var(--rule-strong);border-radius:3px;box-shadow:var(--shadow);min-width:240px;max-width:calc(100vw - 16px)}
 .k-menu li > a,.k-menu li > button{display:block;width:100%;text-align:left;padding:8px 14px;font:inherit;color:var(--ink);background:none;border:0;text-decoration:none;cursor:pointer}
 .k-menu li > a:hover,.k-menu li > button:hover{background:var(--sheet-2)}
-.k-menu [aria-current]{font-weight:600;color:var(--brass-ink)}
+.k-menu [aria-current]{font-weight:600;color:var(--ink);background:var(--sheet-2)}
 .k-menu__sep{border-top:1px solid var(--rule);margin:6px 0;height:0}
 
 /* ---- выдвижная карточка ---- */
@@ -730,7 +730,7 @@ function gantt(p){
     return `<div class="grow"><div>${esc(s.n)}${late?` <span class="chip bad">+${bdays(s.pe,s.fe)} раб. дн.</span>`:''}${risk?` <span class="chip warn">нет договора</span>`:''}</div>
       <div class="track" title="${ttl}"><span class="sr">${ttl}</span><div class="bar ${risk?'risk':''}" style="left:${L}%;width:${Math.max(R-L,1.5)}%"><div class="f" style="width:${s.pct}%"></div></div>${late?`<div class="bar over" style="left:${R}%;width:${Math.max(RO-R,.8)}%"></div>`:''}${today}</div>
       <div class="right-n">${s.pct}%</div></div>`;}).join('')}
-  </div><div class="legend"><span><i style="background:var(--ink)"></i>выполнено</span><span><i style="border:1px solid var(--ink-2)"></i>план</span>${p.sched.some(s=>s.fe&&s.fe>s.pe)?'<span><i style="background:var(--hatch-bad);box-shadow:inset 0 0 0 1px var(--bad)"></i>сверх плана</span>':''}${p.sched.some(s=>{const k=s.dep&&K(s.dep);return k&&k.stage==='Оформление';})?'<span><i style="background:var(--hatch-warn);box-shadow:inset 0 0 0 1px var(--warn)"></i>под риском: нет договора</span>':''}${today?`<span><i style="background:var(--brass);width:2px"></i>сегодня, ${fd(TODAY)}</span>`:''}</div>`;
+  </div><div class="legend"><span><i style="background:var(--ink)"></i>выполнено</span><span><i style="border:1px solid var(--ink-2)"></i>план</span>${p.sched.some(s=>s.fe&&s.fe>s.pe)?'<span><i style="background:var(--hatch-bad);box-shadow:inset 0 0 0 1px var(--bad)"></i>сверх плана</span>':''}${p.sched.some(s=>{const k=s.dep&&K(s.dep);return k&&k.stage==='Оформление';})?'<span><i style="background:var(--hatch-warn);box-shadow:inset 0 0 0 1px var(--warn)"></i>под риском: нет договора</span>':''}${today?`<span><i style="width:0;border-left:1.5px dashed var(--ink)"></i>сегодня, ${fd(TODAY)}</span>`:''}</div>`;
 }
 
 /* Денежный поток «клиент → ЭСТ → подрядчики» на одной шкале.
