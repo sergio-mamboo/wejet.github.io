@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="ru" class="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Набор Б24 (Air) v0.2 — элементы для прототипов WeJET</title>
+<link rel="stylesheet" href="b24-kit.css">
+<style>
+  .demo-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .demo-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--b24k-gap); align-items: start; }
+  .demo-note { font-size: var(--ui-font-size-sm); color: var(--b24k-text-3); margin: 0 0 12px; }
+  .demo-title { margin: 22px 0 12px; }
+  code { font-size: var(--ui-font-size-xs); background: var(--b24k-panel-3); padding: 1px 5px; border-radius: var(--ui-border-radius-2xs); }
+  .demo-slider-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: var(--b24k-gap); align-items: start; }
+  @media (max-width: 900px) { .demo-pair, .demo-slider-cols { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="b24k-app">
+  <nav class="b24k-sidebar edge-dark" aria-label="Главное меню">
+    <div class="b24k-sidebar__logo"><span class="b24k-sidebar__burger" aria-hidden="true">≡</span>Битрикс24</div>
+    <a class="b24k-menu-item" href="#"><span class="b24k-ico">РП</span><span>Рабочее место РП</span></a>
+    <a class="b24k-menu-item" href="#"><span class="b24k-ico">ЛН</span><span>Лента</span></a>
+    <a class="b24k-menu-item" href="#"><span class="b24k-ico">ЗД</span><span>Задачи и проекты</span><span class="ui-counter ui-counter-md --air"><span class="ui-counter-inner">3</span></span></a>
+    <a class="b24k-menu-item is-active" href="#" aria-current="page"><span class="b24k-ico">CRM</span><span>CRM</span></a>
+    <a class="b24k-menu-item" href="#"><span class="b24k-ico">ДК</span><span>Документы</span></a>
+    <a class="b24k-menu-item" href="#"><span class="b24k-ico">АВ</span><span>Автоматизация</span></a>
+    <div class="b24k-sidebar__group">Приложение</div>
+    <a class="b24k-menu-item" href="#"><span class="b24k-ico">МП</span><span>Мои проекты</span></a>
+    <a class="b24k-menu-item" href="#"><span class="b24k-ico">ДД</span><span>Договоры и документы</span></a>
+  </nav>
+
+  <div class="b24k-main">
+    <div class="b24k-topbar edge-dark">
+      <nav class="b24k-topnav" aria-label="Меню раздела">
+        <a class="is-active" href="#">Сделки</a><a href="#">Клиенты</a><a href="#">Продажи</a><a href="#">Аналитика</a><a href="#">Смарт-процессы</a><a href="#" id="more-btn">Ещё ⌄</a>
+      </nav>
+      <div class="b24k-topbar__actions">
+        <button class="ui-btn ui-btn-md --air --style-outline" type="button" id="theme">Тёмная тема</button>
+        <button class="ui-btn ui-btn-md --air --style-outline" type="button">Помощь</button>
+      </div>
+    </div>
+
+    <header class="b24k-header edge-dark">
+      <h1 class="b24k-h1">Набор Б24 (Air)</h1>
+      <span class="b24k-split">
+        <button class="ui-btn ui-btn-lg --air --style-filled-success" type="button">+ Создать</button>
+        <button class="ui-btn ui-btn-lg --air --style-filled-success" type="button" aria-label="Ещё варианты">⌄</button>
+      </span>
+      <button class="ui-btn ui-btn-lg --air --style-outline" type="button">Все сделки ⌄</button>
+      <label class="b24k-search"><span class="b24k-search__chip">Сделки в работе ×</span><input type="search" placeholder="поиск" aria-label="Поиск"></label>
+    </header>
+
+    <div class="b24k-toolbar edge-dark">
+      <div class="b24k-seg" role="tablist" aria-label="Вид">
+        <button type="button" role="tab" aria-selected="false">Канбан</button>
+        <button type="button" role="tab" aria-selected="true" class="is-active">Список</button>
+        <button type="button" role="tab" aria-selected="false">Дела</button>
+      </div>
+      <div class="b24k-seg">
+        <span class="b24k-chip"><span class="b24k-chip__n">0</span>Входящие</span>
+        <span class="b24k-chip"><span class="b24k-chip__n">99+</span>Ещё ⌄</span>
+      </div>
+      <div class="b24k-toolbar__actions">
+        <button class="ui-btn ui-btn-md --air --style-outline" type="button">Роботы</button>
+      </div>
+    </div>
+
+    <!-- Грид списка на белом листе -->
+    <section class="b24k-sheet">
+      <table class="b24k-grid">
+        <thead><tr><th>Сделка</th><th>Стадия сделки</th><th>Дела</th><th class="is-num">Сумма</th><th>Ответственный</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><a href="#">Офис продаж ЖК «Северный»</a><div class="b24k-grid__sub">Строительство</div><div class="b24k-grid__sub" style="margin-top:12px"><span class="b24k-tag is-bad">Просрочена</span></div></td>
+            <td><div class="b24k-stagebar" style="--col: var(--ui-color-accent-main-alert)"><i class="is-on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="b24k-stagebar__label">Заявка</div></td>
+            <td><a href="#">24.11.2026 18:00</a><div class="b24k-grid__sub">Договор подряда</div></td>
+            <td class="is-num">12,4 млн ₽</td><td>Иван Петров</td>
+          </tr>
+          <tr>
+            <td><a href="#">Ритейл, ТЦ «Галерея»</a><div class="b24k-grid__sub">Проектирование + Строительство</div><div class="b24k-grid__sub" style="margin-top:12px"><span class="b24k-tag is-info">Изменён крайний срок</span></div></td>
+            <td><div class="b24k-stagebar" style="--col: var(--ui-color-accent-main-success)"><i class="is-on"></i><i class="is-on"></i><i class="is-on"></i><i class="is-on"></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="b24k-stagebar__label">Подготовка к реализации</div></td>
+            <td><a href="#">04.12.2026 18:00</a><div class="b24k-grid__sub">ДС № 1 к договору подряда</div></td>
+            <td class="is-num">52,8 млн ₽</td><td>Мария Соколова</td>
+          </tr>
+          <tr>
+            <td><a href="#">Вилла, Новая Рига</a><div class="b24k-grid__sub">Проектирование</div><div class="b24k-grid__sub" style="margin-top:12px"><span class="b24k-tag">Обновлена</span></div></td>
+            <td><div class="b24k-stagebar" style="--col: var(--ui-color-accent-main-warning)"><i class="is-on"></i><i class="is-on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="b24k-stagebar__label">Подготовка ТП</div></td>
+            <td><a href="#">05.12.2026 12:00</a><div class="b24k-grid__sub">Технико-коммерческое предложение</div></td>
+            <td class="is-num">8,9 млн ₽</td><td>Олег Ким</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <h2 class="b24k-h2 demo-title edge-dark">Канбан на обоях</h2>
+    <div class="b24k-kanban">
+      <div class="b24k-kanban__col" style="--col: var(--ui-color-accent-main-alert)">
+        <div class="b24k-kanban__head">Заявка <small>2</small></div>
+        <div class="b24k-kanban__sum b24k-glass edge-dark">21,3 млн <small>₽</small></div>
+        <div class="b24k-card"><div class="b24k-card__title">Офис продаж ЖК «Северный»</div><div class="b24k-card__sum">12,4 млн ₽</div><div class="b24k-list__meta">22 сентября</div><div style="margin-top:10px"><span class="b24k-tag is-bad">Просрочена</span></div><div class="b24k-card__foot"><a href="#">+ Дело</a><span>Вчера, 18:00</span></div></div>
+        <div class="b24k-card"><div class="b24k-card__title">Вилла, Новая Рига</div><div class="b24k-card__sum">8,9 млн ₽</div><div class="b24k-card__foot"><a href="#">+ Дело</a><span>1 дек</span></div></div>
+      </div>
+      <div class="b24k-kanban__col" style="--col: var(--ui-color-accent-main-warning)">
+        <div class="b24k-kanban__head">Подготовка ТП <small>1</small></div>
+        <div class="b24k-kanban__sum b24k-glass edge-dark">4,5 млн <small>₽</small></div>
+        <div class="b24k-card"><div class="b24k-card__title">Реконструкция БЦ</div><div class="b24k-card__sum">4,5 млн ₽</div><a href="#">ООО «Альфа»</a><div class="b24k-card__foot"><a href="#">+ Дело</a><span>5 мая</span></div></div>
+      </div>
+      <div class="b24k-kanban__col" style="--col: var(--ui-color-accent-main-success)">
+        <div class="b24k-kanban__head">Подготовка к реализации <small>1</small></div>
+        <div class="b24k-kanban__sum b24k-glass edge-dark">52,8 млн <small>₽</small></div>
+        <div class="b24k-card"><div class="b24k-card__title">Ритейл, ТЦ «Галерея»</div><div class="b24k-card__sum">52,8 млн ₽</div><div style="margin-top:10px"><span class="b24k-tag is-info">Изменён крайний срок</span></div><div class="b24k-card__foot"><a href="#">+ Дело</a><span>27 ноя</span></div></div>
+      </div>
+      <div class="b24k-kanban__col" style="--col: var(--ui-color-accent-main-primary)">
+        <div class="b24k-kanban__head is-light-text">Строительство <small>0</small></div>
+        <div class="b24k-kanban__sum b24k-glass edge-dark">0 <small>₽</small></div>
+      </div>
+    </div>
+
+    <h2 class="b24k-h2 demo-title edge-dark">Панели рабочего места</h2>
+    <div class="b24k-cols">
+      <div>
+        <section class="b24k-panel">
+          <div class="b24k-panel__head"><h2 class="b24k-h3">Кнопки ядра <code>.ui-btn.--air</code></h2></div>
+          <div class="demo-row">
+            <button class="ui-btn ui-btn-md --air --style-filled" type="button">Начать</button>
+            <button class="ui-btn ui-btn-md --air --style-outline" type="button">Завершить</button>
+            <button class="ui-btn ui-btn-md --air --style-filled-success" type="button">Сделка успешна</button>
+            <button class="ui-btn ui-btn-md --air --style-filled-alert" type="button">Неуспешно</button>
+            <button class="ui-btn ui-btn-md --air --style-tinted" type="button">Подкрашенная</button>
+            <button class="ui-btn ui-btn-md --air --style-plain" type="button">Простая</button>
+            <button class="ui-btn ui-btn-md --air --style-filled-copilot" type="button">CoPilot</button>
+          </div>
+        </section>
+        <section class="b24k-panel">
+          <div class="b24k-panel__head"><h2 class="b24k-h3">Стадии и показатели</h2></div>
+          <div class="b24k-stages" role="list">
+            <div class="b24k-stage is-done" role="listitem" style="--col: var(--ui-color-accent-main-alert)">Заявка</div>
+            <div class="b24k-stage is-done" role="listitem" style="--col: var(--ui-color-accent-main-warning)">Подготовка ТП</div>
+            <div class="b24k-stage is-current" role="listitem" aria-current="step" style="--col: var(--ui-color-accent-main-success)">Реализация</div>
+            <div class="b24k-stage" role="listitem">Сдача</div>
+            <div class="b24k-stage" role="listitem">Гарантия</div>
+          </div>
+          <div class="b24k-stats" style="margin-top:16px">
+            <div class="b24k-stat"><div class="b24k-stat__label">Договор с клиентом</div><div class="b24k-stat__value">52,8 млн ₽</div><div class="b24k-stat__note">+ 2,35 млн ₽ ДС в оформлении</div></div>
+            <div class="b24k-stat"><div class="b24k-stat__label">Получено</div><div class="b24k-stat__value">24,84 млн ₽</div></div>
+            <div class="b24k-stat is-warn"><div class="b24k-stat__label">Незакрытый аванс</div><div class="b24k-stat__value">6,44 млн ₽</div></div>
+            <div class="b24k-stat is-bad"><div class="b24k-stat__label">Долг перед подрядчиками</div><div class="b24k-stat__value">1,01 млн ₽</div></div>
+          </div>
+        </section>
+        <section class="b24k-panel">
+          <div class="b24k-panel__head"><h2 class="b24k-h3">Грид внутри панели</h2><button class="ui-btn ui-btn-sm --air --style-plain" type="button">Настроить</button></div>
+          <table class="b24k-grid">
+            <thead><tr><th>Статья</th><th class="is-num">План</th><th class="is-num">Законтрактовано</th><th>Прогресс</th><th>Статус</th></tr></thead>
+            <tbody>
+              <tr><td><a href="#">Демонтаж</a></td><td class="is-num">900 тыс. ₽</td><td class="is-num">860 тыс. ₽</td><td><div class="b24k-bar is-ok"><span style="width:95%"></span></div></td><td><span class="b24k-tag is-ok">в плане</span></td></tr>
+              <tr><td><a href="#">ОВиК</a></td><td class="is-num">7 млн ₽</td><td class="is-num">7,27 млн ₽</td><td><div class="b24k-bar is-bad"><span style="width:100%"></span></div></td><td><span class="b24k-tag is-bad">перерасход</span></td></tr>
+              <tr><td><a href="#">Витражи</a></td><td class="is-num">4,1 млн ₽</td><td class="is-num">—</td><td><div class="b24k-bar is-warn"><span style="width:30%"></span></div></td><td><span class="b24k-tag is-warn">нет договора</span></td></tr>
+            </tbody>
+          </table>
+        </section>
+      </div>
+      <aside>
+        <section class="b24k-panel">
+          <div class="b24k-panel__head"><h2 class="b24k-h3">Тревоги</h2><span class="ui-counter ui-counter-md --air"><span class="ui-counter-inner">3</span></span></div>
+          <ul class="b24k-list">
+            <li><span class="b24k-tag is-bad">П1</span><div class="b24k-list__body"><a href="#">ДС-1 к ДП-305: 4 р.д. на согласовании</a><div class="b24k-list__meta">Норматив 2 р.д.</div></div></li>
+            <li><span class="b24k-tag is-warn">П4</span><div class="b24k-list__body"><a href="#">Этап «Витражи» начинается через 7 дн.</a><div class="b24k-list__meta">Договор ещё не подписан</div></div></li>
+            <li><span class="b24k-tag is-info">БП</span><div class="b24k-list__body"><a href="#">Согласовать договор ДП-316</a><div class="b24k-list__meta">с 17.11.2026</div></div></li>
+          </ul>
+        </section>
+        <div class="b24k-alert is-warn"><b>Витрина.</b> Данные условные.</div>
+        <section class="b24k-panel">
+          <div class="b24k-panel__head"><h2 class="b24k-h3">Слайдер, попап, меню</h2></div>
+          <div class="demo-row">
+            <button class="ui-btn ui-btn-md --air --style-filled" type="button" id="open-slider">Открыть карточку</button>
+            <button class="ui-btn ui-btn-md --air --style-outline" type="button" id="open-popup">Завершить сделку</button>
+          </div>
+          <p class="demo-note" style="margin-top:12px">Меню — по пункту «Ещё» в верхнем меню.</p>
+        </section>
+      </aside>
+    </div>
+  </div>
+</div>
+
+<!-- Меню «Ещё» -->
+<ul class="b24k-menu" id="more-menu" hidden style="position:absolute; z-index:50">
+  <li><a href="#">Настройки</a></li>
+  <li class="b24k-menu__sep">Управление</li>
+  <li><a href="#">Настроить меню</a></li>
+  <li><a href="#">Вернуть меню по умолчанию</a></li>
+  <li class="b24k-menu__sep">Скрытые</li>
+  <li><a href="#">Лиды</a></li>
+  <li><a href="#">Мои дела</a></li>
+  <li><a href="#">Корзина</a></li>
+</ul>
+
+<!-- Попап подтверждения -->
+<div class="b24k-popup-overlay" id="popup">
+  <div class="b24k-popup" role="dialog" aria-modal="true" aria-labelledby="popup-t">
+    <button class="b24k-popup__close" type="button" aria-label="Закрыть" data-close>×</button>
+    <h2 class="b24k-popup__title" id="popup-t">Завершить «Ритейл, ТЦ „Галерея“»?</h2>
+    <p class="b24k-popup__text">Выберите результат, с которым нужно завершить обработку</p>
+    <div class="b24k-popup__actions">
+      <button class="ui-btn ui-btn-lg --air --style-filled-success" type="button" data-close>Сделка успешна</button>
+      <button class="ui-btn ui-btn-lg --air --style-filled-alert" type="button" data-close>Неуспешно</button>
+    </div>
+  </div>
+</div>
+
+<!-- Слайдер карточки -->
+<div class="b24k-slider-overlay" id="slider">
+  <div class="b24k-slider" role="dialog" aria-modal="true" aria-label="Ритейл, ТЦ «Галерея»">
+    <div class="b24k-slider__rail"><button class="b24k-slider__close" type="button" id="close-slider" aria-label="Закрыть">×</button></div>
+    <div class="b24k-slider__head">
+      <h2 class="b24k-h2">Ритейл, ТЦ «Галерея»</h2>
+      <button class="ui-btn ui-btn-sm --air --style-outline" type="button">Документ ⌄</button>
+      <button class="ui-btn ui-btn-sm --air --style-filled" type="button">Счёт</button>
+    </div>
+    <div class="b24k-slider__body">
+      <div class="b24k-stages" role="list" style="margin-bottom:14px">
+        <div class="b24k-stage is-done" role="listitem" style="--col: var(--ui-color-accent-main-alert)">Заявка</div>
+        <div class="b24k-stage is-done" role="listitem" style="--col: var(--ui-color-accent-main-warning)">Подготовка ТП</div>
+        <div class="b24k-stage is-current" role="listitem" style="--col: var(--ui-color-accent-main-success)">Подготовка к реализации</div>
+        <div class="b24k-stage" role="listitem">Строительство</div>
+        <div class="b24k-stage" role="listitem">Сдача</div>
+        <div class="b24k-stage" role="listitem">Гарантия</div>
+      </div>
+      <div class="b24k-tabs" role="tablist">
+        <button class="b24k-tab is-active" role="tab" aria-selected="true">Общие</button>
+        <button class="b24k-tab" role="tab" aria-selected="false">Сопровождение договоров</button>
+        <button class="b24k-tab" role="tab" aria-selected="false">Основные условия</button>
+        <button class="b24k-tab" role="tab" aria-selected="false">Ещё ⌄</button>
+      </div>
+      <div class="demo-slider-cols">
+        <div>
+          <section class="b24k-block">
+            <div class="b24k-block__head"><span class="b24k-caps">О заказе</span><a href="#">изменить</a></div>
+            <div class="b24k-fields">
+              <div class="b24k-field"><span class="b24k-field__label">Сумма и валюта с НДС</span><span class="b24k-field__value" style="font-size:var(--ui-font-size-4xl)">52,8 млн ₽</span></div>
+              <div class="b24k-field"><span class="b24k-field__label">Тип сделки</span><span class="b24k-field__value">Проектирование + Строительство</span></div>
+              <div class="b24k-field"><span class="b24k-field__label">Площадь объекта, м²</span><span class="b24k-field__value is-empty">не заполнено</span></div>
+            </div>
+          </section>
+          <section class="b24k-block">
+            <div class="b24k-block__head"><span class="b24k-caps">Форма</span></div>
+            <div class="b24k-fields">
+              <label class="b24k-field"><span class="b24k-field__label">Название</span><input class="b24k-input" value="Договор ДП-316"></label>
+              <label class="b24k-field"><span class="b24k-field__label">Контрагент</span><select class="b24k-select"><option>ООО «СлабТокМонтаж»</option></select></label>
+            </div>
+          </section>
+        </div>
+        <section class="b24k-block">
+          <div class="b24k-block__head"><span class="b24k-caps">История</span></div>
+          <ul class="b24k-list">
+            <li><span class="b24k-tag is-info">Задача</span><div class="b24k-list__body">В задаче изменён крайний срок<div class="b24k-list__meta">1 декабря, 16:19</div></div></li>
+            <li><span class="b24k-tag is-bad">Задача</span><div class="b24k-list__body">Задача просрочена<div class="b24k-list__meta">27 ноября, 18:00</div></div></li>
+          </ul>
+        </section>
+      </div>
+    </div>
+    <div class="b24k-slider__foot">
+      <button class="ui-btn ui-btn-lg --air --style-filled" type="button">Сохранить</button>
+      <button class="ui-btn ui-btn-lg --air --style-outline" type="button">Отменить</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const root = document.documentElement, t = document.getElementById('theme');
+  const setTheme = d => { root.classList.toggle('dark', d); root.classList.toggle('light', !d); t.textContent = d ? 'Светлая тема' : 'Тёмная тема'; };
+  const q = new URLSearchParams(location.search);
+  if (location.hash === '#dark' || q.get('theme') === 'dark') setTheme(true);
+  t.onclick = () => setTheme(!root.classList.contains('dark'));
+
+  const s = document.getElementById('slider');
+  const openSlider = () => s.classList.add('is-open');
+  document.getElementById('open-slider').onclick = openSlider;
+  document.getElementById('close-slider').onclick = () => s.classList.remove('is-open');
+  s.onclick = e => { if (e.target === s) s.classList.remove('is-open'); };
+
+  const p = document.getElementById('popup');
+  const openPopup = () => p.classList.add('is-open');
+  document.getElementById('open-popup').onclick = openPopup;
+  p.onclick = e => { if (e.target === p || e.target.hasAttribute('data-close')) p.classList.remove('is-open'); };
+
+  const mb = document.getElementById('more-btn'), mm = document.getElementById('more-menu');
+  const openMenu = () => { const r = mb.getBoundingClientRect(); mm.hidden = false; mm.style.left = Math.max(8, Math.min(r.left, innerWidth - mm.offsetWidth - 8)) + 'px'; mm.style.top = (r.bottom + scrollY + 6) + 'px'; mm.hidden = false; };
+  mb.onclick = e => { e.preventDefault(); e.stopPropagation(); mm.hidden ? openMenu() : (mm.hidden = true); };
+  document.addEventListener('click', e => { if (!mm.contains(e.target)) mm.hidden = true; });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') { s.classList.remove('is-open'); p.classList.remove('is-open'); mm.hidden = true; } });
+
+  // Для скриншотов: ?open=slider | popup | menu
+  ({ slider: openSlider, popup: openPopup, menu: openMenu })[q.get('open')]?.();
+</script>
+</body>
+</html>
