@@ -164,6 +164,112 @@
     {
       "screens": [
         {
+          "label": "Мои проекты",
+          "url": "est/index-air.html#projects"
+        },
+        {
+          "label": "Сводка по проекту",
+          "url": "est/index-air.html#summary"
+        },
+        {
+          "label": "Договоры и документы",
+          "url": "est/index-air.html#docs"
+        },
+        {
+          "label": "Заявки на оплату",
+          "url": "est/index-air.html#pay"
+        },
+        {
+          "label": "Контрагенты на объекте",
+          "url": "est/index-air.html#kcs"
+        },
+        {
+          "label": "Себестоимость и риски",
+          "url": "est/index-air.html#cost"
+        },
+        {
+          "label": "Объёмы и приёмка",
+          "url": "est/index-air.html#vol"
+        },
+        {
+          "label": "Откуда данные",
+          "url": "est/index-air.html#trace"
+        }
+      ],
+      "links": [
+        {
+          "label": "Исходная версия",
+          "url": "est/"
+        }
+      ],
+      "files": [
+        "est/index-air.html"
+      ],
+      "id": "est-rp-workplace-air",
+      "project": "est",
+      "title": "Рабочее место РП — вариант А (Битрикс24 Air)",
+      "path": "est/index-air.html",
+      "description": "Тот же прототип в стиле интерфейса Битрикс24 Air на «Наборе Б24»: обои, меню и шапка портала, канбаны, слайдер. Светлая и тёмная темы. Демо-данные синтетические.",
+      "status": "internal",
+      "statusDate": "2026-12-03",
+      "owner": "Сергей Смирнов"
+    },
+    {
+      "screens": [
+        {
+          "label": "Мои проекты",
+          "url": "est/index-b.html#projects"
+        },
+        {
+          "label": "Сводка по проекту",
+          "url": "est/index-b.html#summary"
+        },
+        {
+          "label": "Договоры и документы",
+          "url": "est/index-b.html#docs"
+        },
+        {
+          "label": "Заявки на оплату",
+          "url": "est/index-b.html#pay"
+        },
+        {
+          "label": "Контрагенты на объекте",
+          "url": "est/index-b.html#kcs"
+        },
+        {
+          "label": "Себестоимость и риски",
+          "url": "est/index-b.html#cost"
+        },
+        {
+          "label": "Объёмы и приёмка",
+          "url": "est/index-b.html#vol"
+        },
+        {
+          "label": "Откуда данные",
+          "url": "est/index-b.html#trace"
+        }
+      ],
+      "links": [
+        {
+          "label": "Исходная версия",
+          "url": "est/"
+        }
+      ],
+      "files": [
+        "est/index-b.html"
+      ],
+      "id": "est-rp-workplace-b",
+      "project": "est",
+      "title": "Рабочее место РП — вариант Б (инженерный лист)",
+      "path": "est/index-b.html",
+      "description": "Тот же прототип в свободном стиле в духе ЭСТ: чёрно-белый лист, новая сводка — вердикт одной фразой и деньги потоком «клиент → ЭСТ → подрядчики» с разрывами. Светлая и тёмная темы. Демо-данные синтетические.",
+      "status": "internal",
+      "statusDate": "2026-12-03",
+      "owner": "Сергей Смирнов"
+    },
+    {
+      "screens": [
+        {
           "label": "Как это работает",
           "url": "wejet/vibecode/#8"
         },
